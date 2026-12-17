@@ -50,12 +50,21 @@ nav button{font-size:13px;padding:0;min-height:40px}
 nav button[aria-current=page]{border-color:var(--red);color:var(--red)}
 svg{width:100%;height:auto;display:block}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left}
+.tile{display:block;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:18px;margin-bottom:12px;font-weight:400}
+.tile h2{margin:0 0 4px;font-size:22px}
+.tile.main{background:linear-gradient(135deg,var(--red),#0a2450);border:0;color:#fff;padding:24px 18px}
+.tile.main h2{font-size:30px}.tile.main .mut{color:#dbe7ff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two b{display:block;font-size:30px;color:var(--red)}
+.back{margin:12px 0 0}
+body.notimer #go,body.notimer #rst,body.notimer #clock,body.notimer #pre{display:none}
+body.notimer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
 <header class="row"><h1>Training <b>Tracker</b></h1><button id="lang" class="fix"></button></header>
 <main>
-<section id="v-train">
+<section id="v-home"></section>
+<section id="v-train" hidden>
   <div class="days" id="days"></div>
   <label class="mut">Data allenamento<input type="date" id="date"></label>
   <p class="mut" id="sum"></p>
@@ -79,7 +88,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 <div id="bar"><div>
   <div class="row"><button id="go" class="red fix">Avvia</button><div id="clock" role="timer">0:00</div><button id="rst" class="fix">Azzera</button></div>
   <div class="row pre" id="pre"></div>
-  <nav id="nav"><button data-v="train" aria-current="page">Allena</button><button data-v="hist">Storico</button><button data-v="prog">Progressi</button><button data-v="plan">Scheda</button></nav>
+  <nav id="nav" style="grid-template-columns:1fr 1fr"><button data-v="home" aria-current="page">Home</button><button data-v="plan">Scheda</button></nav>
 </div></div>
 <script>
 "use strict";
@@ -281,6 +290,16 @@ $("file").onchange=async()=>{
   }catch(e){alert(L("File non valido.","Invalid file."))}
 };
 
+// ---------- home ----------
+function renderHome(){
+  const list=sorted(),d=day(),month=today().slice(0,7),n=list.filter(s=>s.date.startsWith(month)).length,l=list[0];
+  const tops=list.flatMap(s=>Object.values(s.ex).map(x=>({n:x.name,v:best(x)}))).filter(x=>x.v>=0).sort((a,b)=>b.v-a.v)[0];
+  $("v-home").innerHTML=`<button class="tile main" data-go="train" style="margin-top:14px"><div class="mut">${find()&&used(find())?L("Continua allenamento","Continue workout"):L("Prossimo allenamento","Next workout")}</div><h2>${esc(d.name)} ›</h2><div class="mut">${d.ex.length} ${L("esercizi","exercises")}</div></button>
+  <div class="two"><button class="tile" data-go="hist"><h2>${L("Storico","History")}</h2><b>${n}</b><span class="mut">${L("questo mese","this month")}${l?"<br>"+L("ultimo ","last ")+dit(l.date):""}</span></button>
+  <button class="tile" data-go="prog"><h2>${L("Progressi","Progress")}</h2><b>${tops?tops.v+" kg":"–"}</b><span class="mut">${tops?esc(tops.n):L("nessun peso ancora","no weights yet")}</span></button></div>`;
+}
+$("v-home").onclick=ev=>{const b=ev.target.closest("[data-go]");if(b)show(b.dataset.go)};
+
 // ---------- lingua ----------
 if(lang==="en"){
   const EN={"Data allenamento":"Workout date","Riscaldamento":"Warm-up","Note della seduta":"Session notes","A fine allenamento: qualche minuto di stretching.":"After your workout: a few minutes of stretching.",
@@ -296,12 +315,13 @@ $("lang").onclick=()=>{try{localStorage.setItem(LKEY,lang==="it"?"en":"it");loca
 
 // ---------- navigazione ----------
 function show(v){
-  for(const s of["train","hist","prog","plan"])$("v-"+s).hidden=s!==v;
+  document.body.classList.toggle("notimer",v!=="train");
+  for(const s of["home","train","hist","prog","plan"])$("v-"+s).hidden=s!==v;
   for(const b of $("nav").children)b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
-  ({train:renderTrain,hist:renderHist,prog:renderProg,plan:renderPlan})[v]();scrollTo(0,0);
+  ({home:renderHome,train:renderTrain,hist:renderHist,prog:renderProg,plan:renderPlan})[v]();scrollTo(0,0);
 }
 $("nav").onclick=ev=>{const b=ev.target.closest("[data-v]");if(b)show(b.dataset.v)};
-setRest(db.rest);renderTrain();
+setRest(db.rest);show("home");
 if(broken)alert(L("I dati salvati non sono leggibili: non verranno sovrascritti. Importa un backup.","Saved data cannot be read and will not be overwritten. Import a backup."));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
