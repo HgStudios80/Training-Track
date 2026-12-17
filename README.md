@@ -1,0 +1,27 @@
+# Training Tracker
+
+App web per registrare gli allenamenti in palestra. HTML, CSS e JavaScript puri, senza build, senza server e senza dipendenze. Funziona su Android e iPhone, anche offline dopo la prima apertura.
+
+## Funzioni
+- Scelta del giorno di allenamento (propone il successivo) e della data
+- Pesi e ripetizioni per ogni serie, separati sx/dx dove serve, con i valori dell'ultima volta in trasparenza
+- Cronometro di recupero che parte spuntando una serie, con avviso al tempo scelto
+- Riscaldamento con caselle da spuntare e note per seduta
+- Storico, grafico dei progressi e record per esercizio
+- Scheda modificabile dall'app
+- Backup JSON (esporta/importa) ed esportazione CSV
+
+La scheda iniziale è solo un esempio: modificala dalla sezione Scheda.
+
+## Pubblicazione
+Serve un indirizzo https, per esempio GitHub Pages (Settings → Pages → branch `main`, cartella `/`). Con il piano GitHub gratuito Pages richiede un repo pubblico.
+
+## Installazione sul telefono
+- **Android (Chrome):** menu ⋮ → *Aggiungi a schermata Home*
+- **iPhone (Safari):** Condividi → *Aggiungi alla schermata Home*
+
+## Dati
+Restano in `localStorage`, solo sul dispositivo. Cancellando i dati del browser si perdono: fai un backup ogni tanto.
+
+## Limiti
+A schermo spento o con l'app in secondo piano il tempo resta corretto, ma l'avviso sonoro può non suonare. Su iPhone la vibrazione non è disponibile.
