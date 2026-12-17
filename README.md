@@ -5,6 +5,7 @@
 App web per registrare gli allenamenti in palestra. HTML, CSS e JavaScript puri, senza build, senza server e senza dipendenze. Funziona su Android e iPhone, anche offline dopo la prima apertura.
 
 ## Funzioni
+- Interfaccia in italiano e inglese
 - Scelta del giorno di allenamento (propone il successivo) e della data
 - Pesi e ripetizioni per ogni serie, separati sx/dx dove serve, con i valori dell'ultima volta in trasparenza
 - Cronometro di recupero che parte spuntando una serie, con avviso al tempo scelto

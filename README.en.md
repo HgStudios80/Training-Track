@@ -2,9 +2,10 @@
 
 [🇮🇹 Italiano](README.md) · 🇬🇧 English
 
-A web app to log your gym workouts. Plain HTML, CSS and JavaScript: no build step, no server, no dependencies. It runs on Android and iPhone, and works offline after the first visit. The interface is in Italian.
+A web app to log your gym workouts. Plain HTML, CSS and JavaScript: no build step, no server, no dependencies. It runs on Android and iPhone, and works offline after the first visit.
 
 ## Features
+- Interface in Italian and English
 - Pick the training day (the next one is suggested) and the date
 - Weight and reps for every set, left/right where needed, with last session's values shown faded
 - Rest stopwatch that starts when you tick a set, with an alert at your chosen time
@@ -13,7 +14,7 @@ A web app to log your gym workouts. Plain HTML, CSS and JavaScript: no build ste
 - Workout plan editable inside the app
 - JSON backup (export/import) and CSV export
 
-The initial plan is only an example: change it in the *Scheda* (plan) section.
+The initial plan is only an example: change it in the *Plan* section.
 
 ## Publishing
 You need an https address, for example GitHub Pages (Settings → Pages → branch `main`, folder `/`). On the free GitHub plan, Pages requires a public repository.

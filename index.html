@@ -53,7 +53,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 </style>
 </head>
 <body>
-<header><h1>Training <b>Tracker</b></h1></header>
+<header class="row"><h1>Training <b>Tracker</b></h1><button id="lang" class="fix"></button></header>
 <main>
 <section id="v-train">
   <div class="days" id="days"></div>
@@ -83,7 +83,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 </div></div>
 <script>
 "use strict";
-const KEY="training-tracker-v1";
+const KEY="training-tracker-v1",LKEY="training-tracker-lang";
+let lang=null;try{lang=localStorage.getItem(LKEY)}catch(e){}
+if(lang!=="it"&&lang!=="en")lang=/^it/i.test(navigator.language||"")?"it":"en";
+const L=(it,en)=>lang==="en"?en:it;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -95,10 +98,10 @@ const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return Number.i
 function defaults(){ // scheda di esempio, modificabile dall'app
   const e=(id,name,sets,reps,o={})=>({id,name,sets,reps,rest:120,side:false,timed:false,note:"",...o});
   return{v:1,rest:120,sessions:[],
-  warm:["Cardio leggero · 5'","Mobilità articolare · 5'","Serie di avvicinamento sul primo esercizio"],
+  warm:[L("Cardio leggero · 5'","Light cardio · 5'"),L("Mobilità articolare · 5'","Joint mobility · 5'"),L("Serie di avvicinamento sul primo esercizio","Warm-up sets for the first exercise")],
   days:[
-  {id:"a",name:"Giorno A",ex:[e("squat","Squat",3,"8-10"),e("panca","Panca piana",3,"8-10"),e("rematore","Rematore",3,"8-10"),e("plank","Plank",3,"30\"",{timed:true})]},
-  {id:"b",name:"Giorno B",ex:[e("stacco","Stacco rumeno",3,"8-10"),e("lento","Lento avanti",3,"8-10"),e("lat","Lat machine",3,"8-10"),e("affondi","Affondi",3,"10",{side:true})]}
+  {id:"a",name:L("Giorno A","Day A"),ex:[e("squat","Squat",3,"8-10"),e("panca",L("Panca piana","Bench press"),3,"8-10"),e("rematore",L("Rematore","Row"),3,"8-10"),e("plank","Plank",3,"30\"",{timed:true})]},
+  {id:"b",name:L("Giorno B","Day B"),ex:[e("stacco",L("Stacco rumeno","Romanian deadlift"),3,"8-10"),e("lento",L("Lento avanti","Overhead press"),3,"8-10"),e("lat","Lat machine",3,"8-10"),e("affondi",L("Affondi","Lunges"),3,"10",{side:true})]}
   ]};
 }
 
@@ -115,7 +118,7 @@ let db,broken=false;
 try{const raw=localStorage.getItem(KEY);db=raw?clean(JSON.parse(raw)):defaults()}catch(e){db=defaults();broken=true}
 function save(){
   if(broken)return; // non sovrascrivere dati che non si riescono a leggere
-  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert("Impossibile salvare su questo browser. Esporta un backup.")}
+  try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){alert(L("Impossibile salvare su questo browser. Esporta un backup.","Cannot save in this browser. Export a backup."))}
 }
 const filled=r=>r&&(r.a||r.b||r.r||r.ok);
 const used=s=>s.note||s.warm.some(Boolean)||Object.values(s.ex).some(x=>x.sets.some(filled));
@@ -138,13 +141,13 @@ function renderTrain(){
   $("warm").innerHTML=db.warm.map((w,i)=>`<label class="chk"><input type="checkbox" data-w="${i}" ${s&&s.warm[i]?"checked":""}>${esc(w)}</label>`).join("");
   $("exs").innerHTML=d.ex.map(e=>{
     const cur=s&&s.ex[e.id],p=prevOf(e.id),old=p?p.ex[e.id].sets:[];
-    const cols=[...(e.side?[["a","kg sx"],["b","kg dx"]]:[["a","kg"]]),["r",e.timed?"sec":"rip."]];
+    const cols=[...(e.side?[["a",L("kg sx","kg L")],["b",L("kg dx","kg R")]]:[["a","kg"]]),["r",e.timed?L("sec","sec"):L("rip.","reps")]];
     const n=Math.max(e.sets,cur?cur.sets.length:0);
-    let h=`<div class="card" data-ex="${e.id}"><h3>${esc(e.name)}</h3><div class="mut">${e.sets}×${esc(e.reps)} · recupero ${fmtT(e.rest)}${p?" · ultima volta "+dit(p.date):""}</div>${e.note?`<div class="mut">${esc(e.note)}</div>`:""}
-    <div class="set head" style="--n:${cols.length}"><span></span>${cols.map(c=>`<span>${c[1]}</span>`).join("")}<span>fatta</span></div>`;
+    let h=`<div class="card" data-ex="${e.id}"><h3>${esc(e.name)}</h3><div class="mut">${e.sets}×${esc(e.reps)} · ${L("recupero","rest")} ${fmtT(e.rest)}${p?L(" · ultima volta "," · last time ")+dit(p.date):""}</div>${e.note?`<div class="mut">${esc(e.note)}</div>`:""}
+    <div class="set head" style="--n:${cols.length}"><span></span>${cols.map(c=>`<span>${c[1]}</span>`).join("")}<span>${L("fatta","done")}</span></div>`;
     for(let i=0;i<n;i++){
       const r=cur&&cur.sets[i]||{},o=old[i]||{};
-      h+=`<div class="set" style="--n:${cols.length}" data-i="${i}"><span class="mut">${i+1}</span>${cols.map(([k,l])=>`<input inputmode="decimal" data-k="${k}" value="${esc(r[k]||"")}" placeholder="${esc(o[k]||"–")}" aria-label="${esc(e.name)} serie ${i+1} ${l}">`).join("")}<button class="tick" aria-pressed="${!!r.ok}" aria-label="Serie ${i+1} fatta">✓</button></div>`;
+      h+=`<div class="set" style="--n:${cols.length}" data-i="${i}"><span class="mut">${i+1}</span>${cols.map(([k,l])=>`<input inputmode="decimal" data-k="${k}" value="${esc(r[k]||"")}" placeholder="${esc(o[k]||"–")}" aria-label="${esc(e.name)} ${L("serie","set")} ${i+1} ${l}">`).join("")}<button class="tick" aria-pressed="${!!r.ok}" aria-label="${L("Serie "+(i+1)+" fatta","Set "+(i+1)+" done")}">✓</button></div>`;
     }
     return h+"</div>";
   }).join("");
@@ -154,7 +157,7 @@ function progress(){
   const d=day(),s=find();let tot=0,ok=0;
   for(const e of d.ex){const x=s&&s.ex[e.id],k=x?x.sets.filter(r=>r&&r.ok).length:0;tot+=e.sets;ok+=Math.min(k,e.sets);
     const c=document.querySelector(`.card[data-ex="${e.id}"]`);if(c)c.classList.toggle("done",k>=e.sets)}
-  $("sum").textContent=`Serie completate: ${ok} di ${tot}`;
+  $("sum").textContent=L(`Serie completate: ${ok} di ${tot}`,`Sets completed: ${ok} of ${tot}`);
 }
 function row(el){
   const card=el.closest("[data-ex]"),i=+el.closest(".set").dataset.i,e=day().ex.find(x=>x.id===card.dataset.ex),s=session();
@@ -193,10 +196,10 @@ function beep(){
 async function awake(){try{if(run&&navigator.wakeLock)lock=await navigator.wakeLock.request("screen");else if(lock){await lock.release();lock=null}}catch(e){}}
 function start(fresh){
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
-  if(fresh){acc=0;beeped=false}t0=Date.now();run=true;$("go").textContent="Pausa";awake();tick();
+  if(fresh){acc=0;beeped=false}t0=Date.now();run=true;$("go").textContent=L("Pausa","Pause");awake();tick();
 }
-$("go").onclick=()=>{if(run){acc+=Date.now()-t0;run=false;$("go").textContent="Riprendi";awake();tick()}else start(false)};
-$("rst").onclick=()=>{run=false;acc=0;beeped=false;$("go").textContent="Avvia";awake();tick()};
+$("go").onclick=()=>{if(run){acc+=Date.now()-t0;run=false;$("go").textContent=L("Riprendi","Resume");awake();tick()}else start(false)};
+$("rst").onclick=()=>{run=false;acc=0;beeped=false;$("go").textContent=L("Avvia","Start");awake();tick()};
 $("pre").onclick=ev=>{const b=ev.target.closest("[data-s]");if(!b)return;setRest(+b.dataset.s);beeped=elapsed()>=db.rest;save();tick()};
 setInterval(tick,250);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){awake();tick()}});
@@ -204,13 +207,13 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){awake();t
 // ---------- storico ----------
 function renderHist(){
   const list=sorted(),month=today().slice(0,7);
-  $("v-hist").innerHTML=`<h2>Storico</h2><p class="mut">${list.filter(s=>s.date.startsWith(month)).length} allenamenti questo mese · ${list.length} in totale</p>`+
-  (list.map(s=>`<details class="card"><summary>${dit(s.date)} · ${esc(s.dayName)}</summary><table>${Object.values(s.ex).filter(x=>x.sets.some(filled)).map(x=>`<tr><th>${esc(x.name)}</th><td>${x.sets.filter(filled).map(r=>esc((x.side?(r.a||"–")+"/"+(r.b||"–"):r.a||"–")+" kg × "+(r.r||"–")+(x.timed?" s":""))).join("<br>")}</td></tr>`).join("")}</table>${s.note?`<p class="mut">${esc(s.note)}</p>`:""}<div class="row"><button data-open="${s.id}">Modifica</button><button data-del="${s.id}">Elimina</button></div></details>`).join("")||"<p class='mut'>Ancora nessun allenamento registrato.</p>");
+  $("v-hist").innerHTML=`<h2>${L("Storico","History")}</h2><p class="mut">${list.filter(s=>s.date.startsWith(month)).length} ${L("allenamenti questo mese","workout(s) this month")} · ${list.length} ${L("in totale","in total")}</p>`+
+  (list.map(s=>`<details class="card"><summary>${dit(s.date)} · ${esc(s.dayName)}</summary><table>${Object.values(s.ex).filter(x=>x.sets.some(filled)).map(x=>`<tr><th>${esc(x.name)}</th><td>${x.sets.filter(filled).map(r=>esc((x.side?(r.a||"–")+"/"+(r.b||"–"):r.a||"–")+" kg × "+(r.r||"–")+(x.timed?" s":""))).join("<br>")}</td></tr>`).join("")}</table>${s.note?`<p class="mut">${esc(s.note)}</p>`:""}<div class="row"><button data-open="${s.id}">${L("Modifica","Edit")}</button><button data-del="${s.id}">${L("Elimina","Delete")}</button></div></details>`).join("")||`<p class="mut">${L("Ancora nessun allenamento registrato.","No workouts logged yet.")}</p>`);
 }
 $("v-hist").onclick=ev=>{
   const o=ev.target.dataset.open,x=ev.target.dataset.del;
-  if(o){const s=db.sessions.find(s=>s.id===o);if(!db.days.some(d=>d.id===s.day))return alert("Questo giorno non è più nella scheda.");date=s.date;dayId=s.day;show("train")}
-  if(x&&confirm("Eliminare questo allenamento? Non si può annullare.")){db.sessions=db.sessions.filter(s=>s.id!==x);save();renderHist()}
+  if(o){const s=db.sessions.find(s=>s.id===o);if(!db.days.some(d=>d.id===s.day))return alert(L("Questo giorno non è più nella scheda.","This day is no longer in your plan."));date=s.date;dayId=s.day;show("train")}
+  if(x&&confirm(L("Eliminare questo allenamento? Non si può annullare.","Delete this workout? This cannot be undone."))){db.sessions=db.sessions.filter(s=>s.id!==x);save();renderHist()}
 };
 
 // ---------- progressi ----------
@@ -224,20 +227,20 @@ function renderProg(){
 }
 function draw(){
   const k=$("psel").value,pts=sorted().reverse().filter(s=>s.ex[k]).map(s=>({d:s.date,v:best(s.ex[k])})).filter(p=>p.v>=0);
-  if(!pts.length){$("prog").innerHTML="<p class='mut'>Inserisci i pesi di questo esercizio per vedere l'andamento.</p>";return}
+  if(!pts.length){$("prog").innerHTML=`<p class="mut">${L("Inserisci i pesi di questo esercizio per vedere l'andamento.","Enter weights for this exercise to see your progress.")}</p>`;return}
   const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),x=i=>pts.length<2?160:12+i*296/(pts.length-1),y=v=>hi===lo?60:108-(v-lo)/(hi-lo)*96;
-  $("prog").innerHTML=`<div class="card"><p><b style="color:var(--red);font-size:28px">${hi} kg</b> <span class="mut">record</span></p><svg viewBox="0 0 320 120" role="img" aria-label="Peso massimo per seduta"><polyline fill="none" stroke="#1f6feb" stroke-width="3" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#f2f2f4"/>`).join("")}</svg><table>${pts.slice().reverse().slice(0,20).map(p=>`<tr><td>${dit(p.d)}</td><td>${p.v} kg</td></tr>`).join("")}</table></div>`;
+  $("prog").innerHTML=`<div class="card"><p><b style="color:var(--red);font-size:28px">${hi} kg</b> <span class="mut">${L("record","personal best")}</span></p><svg viewBox="0 0 320 120" role="img" aria-label="${L("Peso massimo per seduta","Top weight per session")}"><polyline fill="none" stroke="#1f6feb" stroke-width="3" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#f2f2f4"/>`).join("")}</svg><table>${pts.slice().reverse().slice(0,20).map(p=>`<tr><td>${dit(p.d)}</td><td>${p.v} kg</td></tr>`).join("")}</table></div>`;
 }
 $("psel").onchange=draw;
 
 // ---------- scheda ----------
 function renderPlan(open){
-  $("plan").innerHTML=db.days.map(d=>`<details class="card" data-d="${d.id}" ${open===d.id?"open":""}><summary>${esc(d.name)} · ${d.ex.length} esercizi</summary>
-  <label class="mut">Nome del giorno<input data-f="day" value="${esc(d.name)}" maxlength="30"></label>
-  ${d.ex.map(e=>`<div class="card" data-e="${e.id}"><input data-f="name" value="${esc(e.name)}" aria-label="Esercizio">
-  <div class="row"><label class="mut">Serie<input data-f="sets" inputmode="numeric" value="${e.sets}"></label><label class="mut">Ripetizioni<input data-f="reps" value="${esc(e.reps)}"></label><label class="mut">Recupero (s)<input data-f="rest" inputmode="numeric" value="${e.rest}"></label></div>
-  <div class="row"><label class="opt"><input type="checkbox" data-f="side" ${e.side?"checked":""}>sx/dx</label><label class="opt"><input type="checkbox" data-f="timed" ${e.timed?"checked":""}>a tempo</label><button class="fix" data-a="up" aria-label="Sposta su">↑</button><button class="fix" data-a="del">Togli</button></div></div>`).join("")}
-  <button data-a="add">+ Esercizio</button></details>`).join("");
+  $("plan").innerHTML=db.days.map(d=>`<details class="card" data-d="${d.id}" ${open===d.id?"open":""}><summary>${esc(d.name)} · ${d.ex.length} ${L("esercizi","exercises")}</summary>
+  <label class="mut">${L("Nome del giorno","Day name")}<input data-f="day" value="${esc(d.name)}" maxlength="30"></label>
+  ${d.ex.map(e=>`<div class="card" data-e="${e.id}"><input data-f="name" value="${esc(e.name)}" aria-label="${L("Esercizio","Exercise")}">
+  <div class="row"><label class="mut">${L("Serie","Sets")}<input data-f="sets" inputmode="numeric" value="${e.sets}"></label><label class="mut">${L("Ripetizioni","Reps")}<input data-f="reps" value="${esc(e.reps)}"></label><label class="mut">${L("Recupero (s)","Rest (s)")}<input data-f="rest" inputmode="numeric" value="${e.rest}"></label></div>
+  <div class="row"><label class="opt"><input type="checkbox" data-f="side" ${e.side?"checked":""}>${L("sx/dx","L/R")}</label><label class="opt"><input type="checkbox" data-f="timed" ${e.timed?"checked":""}>${L("a tempo","timed")}</label><button class="fix" data-a="up" aria-label="${L("Sposta su","Move up")}">↑</button><button class="fix" data-a="del">${L("Togli","Remove")}</button></div></div>`).join("")}
+  <button data-a="add">+ ${L("Esercizio","Exercise")}</button></details>`).join("");
 }
 $("plan").onchange=ev=>{
   const f=ev.target.dataset.f;if(!f)return;const d=db.days.find(d=>d.id===ev.target.closest("[data-d]").dataset.d);
@@ -248,9 +251,9 @@ $("plan").onchange=ev=>{
 };
 $("plan").onclick=ev=>{
   const a=ev.target.dataset.a;if(!a)return;const d=db.days.find(d=>d.id===ev.target.closest("[data-d]").dataset.d);
-  if(a==="add")d.ex.push({id:uid(),name:"Nuovo esercizio",sets:3,reps:"8",rest:120,side:false,timed:false,note:""});
+  if(a==="add")d.ex.push({id:uid(),name:L("Nuovo esercizio","New exercise"),sets:3,reps:"8",rest:120,side:false,timed:false,note:""});
   else{const i=d.ex.findIndex(e=>e.id===ev.target.closest("[data-e]").dataset.e);
-    if(a==="del"){if(!confirm("Togliere "+d.ex[i].name+" dalla scheda?"))return;d.ex.splice(i,1)}
+    if(a==="del"){if(!confirm(L("Togliere "+d.ex[i].name+" dalla scheda?","Remove "+d.ex[i].name+" from the plan?")))return;d.ex.splice(i,1)}
     else if(i>0)[d.ex[i-1],d.ex[i]]=[d.ex[i],d.ex[i-1]]}
   save();renderPlan(d.id);
 };
@@ -265,7 +268,7 @@ async function give(name,text,type){
 $("exp").onclick=()=>give("training-backup-"+today()+".json",JSON.stringify(db,null,1),"application/json");
 $("csv").onclick=()=>{
   const c=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
-  const out=[["data","giorno","esercizio","serie","kg (o sx)","kg dx","ripetizioni o secondi"]];
+  const out=[L(["data","giorno","esercizio","serie","kg (o sx)","kg dx","ripetizioni o secondi"],["date","day","exercise","set","kg (or left)","kg right","reps or seconds"])];
   for(const s of sorted().reverse())for(const x of Object.values(s.ex))x.sets.forEach((r,i)=>{if(filled(r))out.push([s.date,s.dayName,x.name,i+1,r.a,r.b,r.r])});
   give("training-"+today()+".csv","\ufeff"+out.map(r=>r.map(c).join(";")).join("\r\n"),"text/csv");
 };
@@ -273,10 +276,23 @@ $("imp").onclick=()=>$("file").click();
 $("file").onchange=async()=>{
   const f=$("file").files[0];$("file").value="";if(!f)return;
   try{const d=clean(JSON.parse(await f.text()));
-    if(!confirm("Sostituire scheda e storico con il backup?"))return;
-    db=d;broken=false;save();dayId=db.days[0].id;setRest(db.rest);renderPlan();alert("Backup importato.");
-  }catch(e){alert("File non valido.")}
+    if(!confirm(L("Sostituire scheda e storico con il backup?","Replace plan and history with the backup?")))return;
+    db=d;broken=false;save();dayId=db.days[0].id;setRest(db.rest);renderPlan();alert(L("Backup importato.","Backup imported."));
+  }catch(e){alert(L("File non valido.","Invalid file."))}
 };
+
+// ---------- lingua ----------
+if(lang==="en"){
+  const EN={"Data allenamento":"Workout date","Riscaldamento":"Warm-up","Note della seduta":"Session notes","A fine allenamento: qualche minuto di stretching.":"After your workout: a few minutes of stretching.",
+  "Progressi":"Progress","Scheda":"Plan","Le modifiche si salvano da sole. Lo storico resta.":"Changes are saved automatically. History is kept.","I dati stanno solo su questo telefono. Esporta un backup ogni tanto.":"Your data stays on this phone only. Export a backup now and then.",
+  "Esporta":"Export","Importa":"Import","Avvia":"Start","Azzera":"Reset","Allena":"Train","Storico":"History"};
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){const n=w.currentNode,k=n.textContent.trim();if(EN[k]&&n.parentNode.tagName!=="SCRIPT")n.textContent=n.textContent.replace(k,EN[k])}
+  $("note").placeholder="How did it go?";$("psel").setAttribute("aria-label","Exercise");
+}
+document.documentElement.lang=lang;
+$("lang").textContent=L("EN","IT");$("lang").setAttribute("aria-label",L("Switch to English","Passa all'italiano"));
+$("lang").onclick=()=>{try{localStorage.setItem(LKEY,lang==="it"?"en":"it");location.reload()}catch(e){alert(L("Impossibile salvare la lingua.","Cannot save the language."))}};
 
 // ---------- navigazione ----------
 function show(v){
@@ -286,7 +302,7 @@ function show(v){
 }
 $("nav").onclick=ev=>{const b=ev.target.closest("[data-v]");if(b)show(b.dataset.v)};
 setRest(db.rest);renderTrain();
-if(broken)alert("I dati salvati non sono leggibili: non verranno sovrascritti. Importa un backup.");
+if(broken)alert(L("I dati salvati non sono leggibili: non verranno sovrascritti. Importa un backup.","Saved data cannot be read and will not be overwritten. Import a backup."));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
