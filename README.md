@@ -1,5 +1,7 @@
 # Training Tracker
 
+🇮🇹 Italiano · [🇬🇧 English](README.en.md)
+
 App web per registrare gli allenamenti in palestra. HTML, CSS e JavaScript puri, senza build, senza server e senza dipendenze. Funziona su Android e iPhone, anche offline dopo la prima apertura.
 
 ## Funzioni
