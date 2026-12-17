@@ -1,6 +1,6 @@
 # Training Tracker
 
-🇮🇹 Italiano · [🇬🇧 English](README.en.md)
+🇮🇹 Italiano · [🇬🇧 English](README.en.md) · 📄 [Licenza MIT](LICENSE)
 
 App web per registrare gli allenamenti in palestra. HTML, CSS e JavaScript puri, senza build, senza server e senza dipendenze. Funziona su Android e iPhone, anche offline dopo la prima apertura.
 
@@ -28,3 +28,7 @@ Restano in `localStorage`, solo sul dispositivo. Cancellando i dati del browser 
 
 ## Limiti
 A schermo spento o con l'app in secondo piano il tempo resta corretto, ma l'avviso sonoro può non suonare. Su iPhone la vibrazione non è disponibile.
+
+## Licenza
+
+[MIT](LICENSE)

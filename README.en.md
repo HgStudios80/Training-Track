@@ -1,6 +1,6 @@
 # Training Tracker
 
-[🇮🇹 Italiano](README.md) · 🇬🇧 English
+[🇮🇹 Italiano](README.md) · 🇬🇧 English · 📄 [MIT License](LICENSE)
 
 A web app to log your gym workouts. Plain HTML, CSS and JavaScript: no build step, no server, no dependencies. It runs on Android and iPhone, and works offline after the first visit.
 
@@ -28,3 +28,7 @@ It stays in `localStorage`, on your device only. Clearing the browser data delet
 
 ## Limitations
 With the screen off or the app in the background the time stays correct, but the sound alert may not play. Vibration is not available on iPhone.
+
+## License
+
+[MIT](LICENSE)
