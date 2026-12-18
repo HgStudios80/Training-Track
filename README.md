@@ -8,9 +8,11 @@ App web per registrare gli allenamenti in palestra. HTML, CSS e JavaScript puri,
 - Interfaccia in italiano e inglese
 - Scelta del giorno di allenamento (propone il successivo) e della data
 - Pesi e ripetizioni per ogni serie, separati sx/dx dove serve, con i valori dell'ultima volta in trasparenza
-- Cronometro di recupero che parte spuntando una serie, con avviso al tempo scelto
+- Cronometro di recupero grande, che parte spuntando una serie, con avviso al tempo scelto
+- Dati di attività per seduta (frequenza cardiaca, kcal, passi, km) e obiettivi per giorno, che aggiorni dalla seduta solo quando lo decidi
 - Riscaldamento con caselle da spuntare e note per seduta
-- Storico, grafico dei progressi e record per esercizio
+- Storico con filtro per giorno di allenamento e grafici (frequenza, kcal, passi, km, allenamenti per settimana)
+- Grafico dei progressi e record per esercizio
 - Scheda modificabile dall'app
 - Backup JSON (esporta/importa) ed esportazione CSV
 
@@ -27,6 +29,7 @@ Serve un indirizzo https, per esempio GitHub Pages (Settings → Pages → branc
 Restano in `localStorage`, solo sul dispositivo. Cancellando i dati del browser si perdono: fai un backup ogni tanto.
 
 ## Limiti
+I dati dell'orologio si inseriscono a mano: una web app non può leggerli dalle app dell'orologio. Se l'orologio trasmette la frequenza cardiaca via Bluetooth in modo standard, su Chrome per Android puoi usare *FC live*. 
 A schermo spento o con l'app in secondo piano il tempo resta corretto, ma l'avviso sonoro può non suonare. Su iPhone la vibrazione non è disponibile.
 
 ## Licenza

@@ -8,9 +8,11 @@ A web app to log your gym workouts. Plain HTML, CSS and JavaScript: no build ste
 - Interface in Italian and English
 - Pick the training day (the next one is suggested) and the date
 - Weight and reps for every set, left/right where needed, with last session's values shown faded
-- Rest stopwatch that starts when you tick a set, with an alert at your chosen time
+- Large rest stopwatch that starts when you tick a set, with an alert at your chosen time
+- Activity data per session (heart rate, kcal, steps, km) and daily goals, updated from a session only when you choose
 - Warm-up checklist and notes for each session
-- History, progress chart and personal record for each exercise
+- History with a filter by training day and charts (heart rate, kcal, steps, km, workouts per week)
+- Progress chart and personal record for each exercise
 - Workout plan editable inside the app
 - JSON backup (export/import) and CSV export
 
@@ -27,6 +29,7 @@ You need an https address, for example GitHub Pages (Settings → Pages → bran
 It stays in `localStorage`, on your device only. Clearing the browser data deletes it, so make a backup now and then.
 
 ## Limitations
+Smartwatch data is entered by hand: a web app cannot read it from the watch apps. If your watch broadcasts heart rate over standard Bluetooth, you can use *Live HR* in Chrome on Android. 
 With the screen off or the app in the background the time stays correct, but the sound alert may not play. Vibration is not available on iPhone.
 
 ## License
