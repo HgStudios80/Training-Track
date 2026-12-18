@@ -1,0 +1,6 @@
+{
+  "appId": "app.trainingtrack",
+  "appName": "Training Tracker",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

@@ -190,18 +190,57 @@ function actDone(){
 function renderActivity(){
   const s=find(),a=s&&s.act||{},g=day().goal||{},l=ACTL();
   $("act").innerHTML=`<div class="card"><h3>${L("Attività","Activity")}</h3><div class="acts">${ACT.map(k=>`<label class="mut">${l[k]}${num(g[k])?" · "+L("obiettivo","goal")+" "+g[k]:""}<input inputmode="decimal" data-a="${k}" value="${esc(a[k]||"")}" placeholder="–"></label>`).join("")}</div>
-  <div class="row" style="margin-top:10px"><button id="savegoal">${L("Salva nella scheda","Save to plan")}</button>${navigator.bluetooth?`<button id="hrlive">${hr.dev?L("Ferma e salva FC","Stop and save HR"):L("FC live (Bluetooth)","Live HR (Bluetooth)")}</button>`:""}</div><p class="mut" id="hrnow"></p></div>`;
+  ${nat()?`<button id="watch" class="red" style="width:100%;margin-top:10px">${L("Leggi dall'orologio","Read from watch")}</button><div id="wlist"></div>`:""}<div class="row" style="margin-top:10px"><button id="savegoal">${L("Salva nella scheda","Save to plan")}</button>${navigator.bluetooth?`<button id="hrlive">${hr.dev?L("Ferma e salva FC","Stop and save HR"):L("FC live (Bluetooth)","Live HR (Bluetooth)")}</button>`:""}</div><p class="mut" id="hrnow"></p></div>`;
   actDone();
 }
 $("act").oninput=ev=>{const k=ev.target.dataset.a;if(!k)return;const s=session();s.act=s.act||{};s.act[k]=numStr(ev.target.value);save();actDone()};
 $("act").onclick=ev=>{
   if(ev.target.closest("#hrlive"))return hrToggle();
+  if(ev.target.closest("#watch"))return watchRead();
+  const wi=ev.target.closest("[data-wi]");if(wi){$("wlist").innerHTML="";return watchApply(+wi.dataset.wi<0?null:watchSt.list[+wi.dataset.wi])}
   if(!ev.target.closest("#savegoal"))return;
   const s=find(),a=s&&s.act||{},ks=GOAL.filter(k=>num(a[k])),d=day();
   if(!ks.length)return alert(L("Inserisci prima kcal, passi o km.","Enter kcal, steps or km first."));
   const txt=ks.map(k=>ACTL()[k]+" "+a[k]).join(", ");if(!confirm(L("Salvare come obiettivo di "+d.name+": "+txt+"?","Save as the goal for "+d.name+": "+txt+"?")))return;
   d.goal=d.goal||{};for(const k of ks)d.goal[k]=numStr(a[k]);save();renderActivity();
 };
+// ---------- orologio (app Android, via Health Connect) ----------
+const nat=()=>{const c=window.Capacitor;return c&&typeof c.nativePromise==="function"&&(!c.isNativePlatform||c.isNativePlatform())?c:null};
+const H=(m,o)=>{const c=nat(),P=c.Plugins&&c.Plugins.Health;return P&&P[m]?P[m](o):c.nativePromise("Health",m,o)};
+const wsum=a=>a.reduce((t,x)=>t+(Number(x.value)||0),0);
+let watchSt={list:[],a:null,end:null};
+const hm=x=>new Date(x).toLocaleTimeString(lang==="en"?"en-GB":"it-IT",{hour:"2-digit",minute:"2-digit"});
+async function watchRead(){
+  const btn=$("watch");btn.disabled=true;
+  try{
+    const av=await H("isAvailable",{});
+    if(!av.available)return alert(L("Health Connect non è disponibile: installalo dal Play Store e riprova.","Health Connect is not available: install it from the Play Store and try again."));
+    const st=await H("requestAuthorization",{read:["steps","distance","calories","heartRate","workouts"],write:[]});
+    if(!(st.readAuthorized||[]).length)return alert(L("Permessi negati: abilitali in Health Connect per leggere i dati.","Permission denied: allow access in Health Connect to read your data."));
+    const a=new Date(date+"T00:00:00"),end=new Date(Math.min(addD(a,1),Date.now()));
+    if(end<=a)return alert(L("Questa data è nel futuro.","This date is in the future."));
+    const w=(await H("queryWorkouts",{startDate:a.toISOString(),endDate:end.toISOString(),limit:20,ascending:true})).workouts||[];
+    watchSt={list:w,a,end};
+    if(w.length>1){
+      $("wlist").innerHTML=`<p class="mut">${L("Quale allenamento?","Which workout?")}</p>`+w.map((x,i)=>`<button data-wi="${i}" style="width:100%;margin-bottom:6px">${hm(x.startDate)}–${hm(x.endDate)} · ${esc(x.workoutType)}${x.totalEnergyBurned?" · "+Math.round(x.totalEnergyBurned)+" kcal":""}</button>`).join("")+`<button data-wi="-1" style="width:100%">${L("Tutto il giorno","Whole day")}</button>`;
+    }else await watchApply(w[0]||null);
+  }catch(e){alert(L("Impossibile leggere i dati dell'orologio.","Could not read the watch data.")+" "+(e&&e.message||""))}
+  finally{btn.disabled=false}
+}
+async function watchApply(wk){
+  try{
+    const s0=wk?new Date(wk.startDate):watchSt.a,s1=wk?new Date(wk.endDate):watchSt.end;
+    const o={startDate:s0.toISOString(),endDate:s1.toISOString(),limit:5000,ascending:true};
+    const q=t=>H("readSamples",{...o,dataType:t}).then(r=>r.samples||[],()=>[]);
+    const[hrS,stS,diS,caS]=await Promise.all(["heartRate","steps","distance","calories"].map(q));
+    const hr=hrS.map(x=>Number(x.value)).filter(v=>v>0);
+    const v={kcal:Math.round(wk&&wk.totalEnergyBurned>0?wk.totalEnergyBurned:wsum(caS)),steps:Math.round(wsum(stS)),km:Math.round((wk&&wk.totalDistance>0?wk.totalDistance:wsum(diS))/10)/100,
+      hrAvg:hr.length?Math.round(hr.reduce((x,y)=>x+y,0)/hr.length):0,hrMax:hr.length?Math.max(...hr):0};
+    if(!ACT.some(k=>v[k]>0))return alert(L("Nessun dato trovato. L'orologio è sincronizzato con Health Connect?","No data found. Is your watch synced with Health Connect?"));
+    const s=session();s.act=s.act||{};for(const k of ACT)if(v[k]>0)s.act[k]=numStr(v[k]);
+    save();renderActivity();
+  }catch(e){alert(L("Impossibile leggere i dati dell'orologio.","Could not read the watch data.")+" "+(e&&e.message||""))}
+}
 let hr={dev:null,vals:[],sid:null,busy:false};
 async function hrToggle(){
   const btn=$("hrlive");
