@@ -60,6 +60,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .tile.main h2{font-size:30px}.tile.main .mut{color:#dbe7ff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two b{display:block;font-size:30px;color:var(--red)}
 .back{margin:12px 0 0}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin:10px 0}.wk .mut{font-size:12px}
+.dot{width:22px;height:22px;border-radius:50%;margin:4px auto 0;border:2px solid var(--line)}.dot.on{background:var(--red);border-color:var(--red)}.dot.today{border-color:var(--ink)}
+.meter{height:8px;border-radius:4px;background:var(--field);overflow:hidden}.meter i{display:block;height:100%;background:var(--red)}.meter i.ok{background:var(--ok)}
+.rec{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
+.hello{margin:14px 0 0}.hello::first-letter{text-transform:uppercase}
 body.notimer #go,body.notimer #rst,body.notimer #clock,body.notimer #pre{display:none}
 body.notimer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 </style>
@@ -126,7 +131,7 @@ function defaults(){ // scheda di esempio, modificabile dall'app
 function clean(d){ // controlla dati salvati o importati
   if(!d||d.v!==1||!Array.isArray(d.days)||!d.days.length||!Array.isArray(d.sessions))throw new Error("formato");
   const t=(x,n=80)=>String(x??"").slice(0,n),id=x=>String(x??"").replace(/[^\w-]/g,"").slice(0,40)||uid();
-  return{v:1,rest:num(d.rest)||150,warm:(d.warm||[]).map(x=>t(x)),
+  return{v:1,wk:Math.min(14,Math.max(1,parseInt(d.wk)||3)),rest:num(d.rest)||150,warm:(d.warm||[]).map(x=>t(x)),
     days:d.days.map(g=>({id:id(g.id),name:t(g.name,30),goal:pick(g.goal,GOAL),ex:(g.ex||[]).map(e=>({id:id(e.id),name:t(e.name),sets:Math.min(12,Math.max(1,parseInt(e.sets)||1)),reps:t(e.reps,20),rest:num(e.rest)||150,side:!!e.side,timed:!!e.timed,note:t(e.note,300)}))})),
     sessions:d.sessions.filter(s=>/^\d{4}-\d\d-\d\d$/.test(s.date)).map(s=>({id:id(s.id),date:s.date,day:id(s.day),dayName:t(s.dayName,30),note:t(s.note,300),act:pick(s.act,ACT),warm:(s.warm||[]).map(Boolean),
       ex:Object.fromEntries(Object.entries(s.ex||{}).map(([k,x])=>[id(k),{name:t(x.name),side:!!x.side,timed:!!x.timed,sets:(x.sets||[]).slice(0,12).map(r=>({a:t(r&&r.a,8),b:t(r&&r.b,8),r:t(r&&r.r,8),ok:!!(r&&r.ok)}))}]))}))};
@@ -263,12 +268,13 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){awake();t
 // ---------- storico ----------
 let histDay="all";
 const histList=()=>sorted().filter(s=>histDay==="all"||s.day===histDay);
+const isoD=x=>new Date(x-x.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const monOf=d=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(x,n)=>{const y=new Date(x);y.setDate(y.getDate()+n);return y};
 function weekCounts(list){
-  const iso=x=>new Date(x-x.getTimezoneOffset()*60000).toISOString().slice(0,10);
-  const mon=d=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-  const m0=mon(today()),out=[];
-  for(let i=7;i>=0;i--){const x=new Date(m0);x.setDate(x.getDate()-7*i);out.push({w:iso(x),n:0})}
-  for(const s of list){const o=out.find(o=>o.w===iso(mon(s.date)));if(o)o.n++}
+  const m0=monOf(today()),out=[];
+  for(let i=7;i>=0;i--)out.push({w:isoD(addD(m0,-7*i)),n:0});
+  for(const s of list){const o=out.find(o=>o.w===isoD(monOf(s.date)));if(o)o.n++}
   return out;
 }
 function lineChart(pts,label,unit){
@@ -320,7 +326,7 @@ $("psel").onchange=draw;
 
 // ---------- scheda ----------
 function renderPlan(open){
-  $("plan").innerHTML=db.days.map(d=>`<details class="card" data-d="${d.id}" ${open===d.id?"open":""}><summary>${esc(d.name)} · ${d.ex.length} ${L("esercizi","exercises")}</summary>
+  $("plan").innerHTML=`<div class="card"><label class="mut">${L("Obiettivo: allenamenti a settimana","Goal: workouts per week")}<input data-wk inputmode="numeric" value="${db.wk||3}"></label></div>`+db.days.map(d=>`<details class="card" data-d="${d.id}" ${open===d.id?"open":""}><summary>${esc(d.name)} · ${d.ex.length} ${L("esercizi","exercises")}</summary>
   <label class="mut">${L("Nome del giorno","Day name")}<input data-f="day" value="${esc(d.name)}" maxlength="30"></label>
   <p class="mut">${L("Obiettivi del giorno (facoltativi)","Daily goals (optional)")}</p><div class="row">${GOAL.map(k=>`<label class="mut">${ACTL()[k]}<input data-f="goal-${k}" inputmode="decimal" value="${esc((d.goal||{})[k]||"")}"></label>`).join("")}</div>
   ${d.ex.map(e=>`<div class="card" data-e="${e.id}"><input data-f="name" value="${esc(e.name)}" aria-label="${L("Esercizio","Exercise")}">
@@ -329,6 +335,7 @@ function renderPlan(open){
   <button data-a="add">+ ${L("Esercizio","Exercise")}</button></details>`).join("");
 }
 $("plan").onchange=ev=>{
+  if("wk"in ev.target.dataset){db.wk=parseInt(ev.target.value)||3;db=clean(db);save();ev.target.value=db.wk;return}
   const f=ev.target.dataset.f;if(!f)return;const d=db.days.find(d=>d.id===ev.target.closest("[data-d]").dataset.d);
   if(f.startsWith("goal-")){d.goal=d.goal||{};d.goal[f.slice(5)]=numStr(ev.target.value)}
   else if(f==="day")d.name=ev.target.value.trim()||d.name;
@@ -372,14 +379,51 @@ $("file").onchange=async()=>{
 };
 
 // ---------- home ----------
-function renderHome(){
-  const list=sorted(),d=day(),month=today().slice(0,7),n=list.filter(s=>s.date.startsWith(month)).length,l=list[0];
-  const tops=list.flatMap(s=>Object.values(s.ex).map(x=>({n:x.name,v:best(x)}))).filter(x=>x.v>=0).sort((a,b)=>b.v-a.v)[0];
-  $("v-home").innerHTML=`<button class="tile main" data-go="train" style="margin-top:14px"><div class="mut">${find()&&used(find())?L("Continua allenamento","Continue workout"):L("Prossimo allenamento","Next workout")}</div><h2>${esc(d.name)} ›</h2><div class="mut">${d.ex.length} ${L("esercizi","exercises")}</div></button>
-  <div class="two"><button class="tile" data-go="hist"><h2>${L("Storico","History")}</h2><b>${n}</b><span class="mut">${L("questo mese","this month")}${l?"<br>"+L("ultimo ","last ")+dit(l.date):""}</span></button>
-  <button class="tile" data-go="prog"><h2>${L("Progressi","Progress")}</h2><b>${tops?tops.v+" kg":"–"}</b><span class="mut">${tops?esc(tops.n):L("nessun peso ancora","no weights yet")}</span></button></div>`;
+function spark(v){
+  if(v.length<2)return"";const lo=Math.min(...v),hi=Math.max(...v),x=i=>2+i*96/(v.length-1),y=q=>hi===lo?14:25-(q-lo)/(hi-lo)*22;
+  return `<svg viewBox="0 0 100 28" aria-hidden="true" style="margin-top:8px"><polyline fill="none" stroke="#1f6feb" stroke-width="2" points="${v.map((q,i)=>x(i)+","+y(q)).join(" ")}"/></svg>`;
 }
-$("v-home").onclick=ev=>{const b=ev.target.closest("[data-go]");if(b)show(b.dataset.go)};
+function streak(list,goal){
+  const c=new Map();for(const s of list){const w=isoD(monOf(s.date));c.set(w,(c.get(w)||0)+1)}
+  let w=monOf(today());if((c.get(isoD(w))||0)<goal)w=addD(w,-7);
+  let n=0;while(n<520&&(c.get(isoD(w))||0)>=goal){n++;w=addD(w,-7)}
+  return n;
+}
+function records(){
+  const mx=new Map(),out=[];
+  for(const s of sorted().reverse())for(const[k,x]of Object.entries(s.ex)){
+    const v=best(x);if(v<0)continue;const p=mx.get(k);
+    if(p!=null&&v>p)out.push({n:x.name,v,d:Math.round((v-p)*10)/10,date:s.date});
+    if(p==null||v>p)mx.set(k,v);
+  }
+  return out.reverse().slice(0,3);
+}
+function renderHome(){
+  const list=sorted(),d=day(),month=today().slice(0,7),n=list.filter(s=>s.date.startsWith(month)).length,l=list[0],wk=db.wk||3;
+  const tops=list.flatMap(s=>Object.entries(s.ex).map(([k,x])=>({k,n:x.name,v:best(x)}))).filter(x=>x.v>=0).sort((a,b)=>b.v-a.v)[0];
+  const prevD=list.find(s=>s.day===d.id);
+  const m0=monOf(today()),days=[...Array(7)].map((_,i)=>isoD(addD(m0,i))),ws=list.filter(s=>s.date>=days[0]&&s.date<=days[6]);
+  const sum=k=>Math.round(ws.reduce((t,s)=>t+(num(s.act&&s.act[k])||0),0)*10)/10;
+  const tot=[sum("kcal")&&sum("kcal")+" kcal",sum("steps")&&sum("steps")+" "+L("passi","steps"),sum("km")&&sum("km")+" km"].filter(Boolean).join(" · ");
+  const st=streak(list,wk),rec=records(),first=L("LMMGVSD","MTWTFSS");
+  const sp=tops?sorted().reverse().filter(s=>s.ex[tops.k]).map(s=>best(s.ex[tops.k])).filter(v=>v>=0):[];
+  const top=l&&Object.values(l.ex).map(x=>({n:x.name,v:best(x)})).filter(x=>x.v>=0).slice(0,3);
+  const hello=new Date().toLocaleDateString(lang==="en"?"en-GB":"it-IT",{weekday:"long",day:"numeric",month:"long"});
+  $("v-home").innerHTML=`<p class="mut hello">${esc(hello)}</p><button class="tile main" data-go="train" style="margin-top:8px"><div class="mut">${find()&&used(find())?L("Continua allenamento","Continue workout"):L("Prossimo allenamento","Next workout")}</div><h2>${esc(d.name)} ›</h2><div class="mut">${d.ex.length} ${d.ex.length===1?L("esercizio","exercise"):L("esercizi","exercises")}${prevD?" · "+L("ultimo ","last ")+dit(prevD.date):""}</div></button>
+  <div class="card"><div class="row"><h3>${L("Questa settimana","This week")}</h3><span class="mut" style="text-align:right">${ws.length} ${L("di","of")} ${wk}</span></div>
+  <div class="wk">${days.map((x,i)=>`<div><div class="mut">${first[i]}</div><div class="dot${ws.some(s=>s.date===x)?" on":""}${x===today()?" today":""}"></div></div>`).join("")}</div>
+  <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${wk}" aria-valuenow="${Math.min(ws.length,wk)}"><i class="${ws.length>=wk?"ok":""}" style="width:${Math.min(100,ws.length/wk*100)}%"></i></div>
+  ${tot?`<p class="mut">${esc(tot)}</p>`:""}${st?`<p class="mut">${L("Serie: "+st+(st===1?" settimana":" settimane")+" di fila","Streak: "+st+(st===1?" week":" weeks")+" in a row")}</p>`:""}</div>
+  ${l?`<button class="tile" data-last="${l.id}"><div class="mut">${L("Ultimo allenamento","Last workout")} · ${dit(l.date)} · ${esc(l.dayName)}</div>${actLine(l)?`<p style="margin:6px 0 0">${esc(actLine(l))}</p>`:""}${top.length?`<p class="mut" style="margin:6px 0 0">${top.map(x=>esc(x.n)+" "+x.v+" kg").join(" · ")}</p>`:""}</button>`:""}
+  ${rec.length?`<div class="card"><h3>${L("Record recenti","Recent records")}</h3>${rec.map(r=>`<div class="rec"><span>🏆 ${esc(r.n)} ${r.v} kg <span class="mut">+${r.d}</span></span><span class="mut">${dit(r.date)}</span></div>`).join("")}</div>`:""}
+  <div class="two"><button class="tile" data-go="hist"><h2>${L("Storico","History")}</h2><b>${n}</b><span class="mut">${L("questo mese","this month")}${l?"<br>"+L("ultimo ","last ")+dit(l.date):""}</span>${spark(weekCounts(list).map(w=>w.n))}</button>
+  <button class="tile" data-go="prog"><h2>${L("Progressi","Progress")}</h2><b>${tops?tops.v+" kg":"–"}</b><span class="mut">${tops?esc(tops.n):L("nessun peso ancora","no weights yet")}</span>${spark(sp)}</button></div>`;
+}
+$("v-home").onclick=ev=>{
+  const o=ev.target.closest("[data-last]");
+  if(o){const s=db.sessions.find(s=>s.id===o.dataset.last);if(!s)return;if(!db.days.some(d=>d.id===s.day))return show("hist");date=s.date;dayId=s.day;return show("train")}
+  const b=ev.target.closest("[data-go]");if(b)show(b.dataset.go);
+};
 
 // ---------- lingua ----------
 if(lang==="en"){
