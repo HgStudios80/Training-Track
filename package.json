@@ -1,0 +1,19 @@
+{
+  "name": "training-track",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Training Tracker: Android app shell (Capacitor) around the web app",
+  "license": "MIT",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "sync": "node scripts/build-web.mjs && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.1",
+    "@capacitor/core": "^8.7.1",
+    "@capgo/capacitor-health": "^8.14.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1"
+  }
+}

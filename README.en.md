@@ -19,6 +19,9 @@ A web app to log your gym workouts. Plain HTML, CSS and JavaScript: no build ste
 
 The initial plan is only an example: change it in the *Plan* section.
 
+## Android app
+Besides the web version there is an Android app (same code inside a Capacitor shell) that reads kcal, steps, km and heart rate from **Health Connect**, as written by your watch's app (Mi Fitness, Zepp, Garmin Connect, Samsung Health, etc.). In the *Activity* card, *Read from watch* fills the fields; then *Save to plan* uses them as the goal. Requires Android 8 or later; on Android 13 and earlier install *Health Connect* from the Play Store. Download the APK from *Releases* (tag `latest`); it is built by GitHub Actions. To rebuild locally: `npm ci && npm run sync`, then `./gradlew assembleDebug` in `android/`.
+
 ## Publishing
 You need an https address, for example GitHub Pages (Settings → Pages → branch `main`, folder `/`). On the free GitHub plan, Pages requires a public repository.
 
