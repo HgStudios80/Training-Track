@@ -14,7 +14,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0d0d0f;--card:#17171b;--field:#222228;--line:#303038;--ink:#f2f2f4;--mut:#9b9ba6;--red:#1f6feb;--ok:#3fbf72}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;padding-bottom:calc(260px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;padding-bottom:calc(300px + env(safe-area-inset-bottom))}
 h1,h2,h3{margin:0;line-height:1.15}h1{font-size:24px}h1 b{color:var(--red)}h2{font-size:19px;margin:18px 0 10px}h3{font-size:17px}
 button,input,select{font:inherit;color:inherit}
 input,select{width:100%;height:46px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px}
@@ -41,10 +41,10 @@ details summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;alig
 .opt{display:flex;gap:6px;align-items:center;font-size:14px}
 #bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--red);padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
 #bar>div{max-width:612px;margin:0 auto}
-#clock{font-size:64px;line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}
+#clock{order:-1;flex:1 0 100%;font-size:64px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}
 #bar.over{background:#0a2450}
 .pre button{padding:0;min-height:44px;font-size:15px}
-#go,#rst{min-height:56px;font-size:17px}
+#go,#rst{flex:1;min-height:52px;font-size:17px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .bars text{fill:var(--mut);font-size:9px;text-anchor:middle}.bars text.n{fill:var(--ink);font-size:11px}
 .filt{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.filt button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
@@ -91,7 +91,7 @@ body.notimer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 </section>
 </main>
 <div id="bar"><div>
-  <div class="row"><button id="go" class="red fix">Avvia</button><div id="clock" role="timer">0:00</div><button id="rst" class="fix">Azzera</button></div>
+  <div class="row" style="flex-wrap:wrap"><button id="go" class="red">Avvia</button><div id="clock" role="timer">0:00</div><button id="rst">Azzera</button></div>
   <div class="row pre" id="pre"></div>
   <nav id="nav" style="grid-template-columns:1fr 1fr"><button data-v="home" aria-current="page">Home</button><button data-v="plan">Scheda</button></nav>
 </div></div>
@@ -185,7 +185,7 @@ function actDone(){
 function renderActivity(){
   const s=find(),a=s&&s.act||{},g=day().goal||{},l=ACTL();
   $("act").innerHTML=`<div class="card"><h3>${L("Attività","Activity")}</h3><div class="acts">${ACT.map(k=>`<label class="mut">${l[k]}${num(g[k])?" · "+L("obiettivo","goal")+" "+g[k]:""}<input inputmode="decimal" data-a="${k}" value="${esc(a[k]||"")}" placeholder="–"></label>`).join("")}</div>
-  <div class="row" style="margin-top:10px"><button id="savegoal">${L("Salva nella scheda","Save to plan")}</button>${navigator.bluetooth?`<button id="hrlive">${L("FC live (Bluetooth)","Live HR (Bluetooth)")}</button>`:""}</div><p class="mut" id="hrnow"></p></div>`;
+  <div class="row" style="margin-top:10px"><button id="savegoal">${L("Salva nella scheda","Save to plan")}</button>${navigator.bluetooth?`<button id="hrlive">${hr.dev?L("Ferma e salva FC","Stop and save HR"):L("FC live (Bluetooth)","Live HR (Bluetooth)")}</button>`:""}</div><p class="mut" id="hrnow"></p></div>`;
   actDone();
 }
 $("act").oninput=ev=>{const k=ev.target.dataset.a;if(!k)return;const s=session();s.act=s.act||{};s.act[k]=numStr(ev.target.value);save();actDone()};
@@ -194,24 +194,26 @@ $("act").onclick=ev=>{
   if(!ev.target.closest("#savegoal"))return;
   const s=find(),a=s&&s.act||{},ks=GOAL.filter(k=>num(a[k])),d=day();
   if(!ks.length)return alert(L("Inserisci prima kcal, passi o km.","Enter kcal, steps or km first."));
-  if(!confirm(L("Salvare questi valori come obiettivo di "+d.name+"?","Save these values as the goal for "+d.name+"?")))return;
+  const txt=ks.map(k=>ACTL()[k]+" "+a[k]).join(", ");if(!confirm(L("Salvare come obiettivo di "+d.name+": "+txt+"?","Save as the goal for "+d.name+": "+txt+"?")))return;
   d.goal=d.goal||{};for(const k of ks)d.goal[k]=numStr(a[k]);save();renderActivity();
 };
-let hr={dev:null,vals:[]};
+let hr={dev:null,vals:[],sid:null,busy:false};
 async function hrToggle(){
   const btn=$("hrlive");
   if(hr.dev){
     try{hr.dev.gatt.disconnect()}catch(e){}
-    if(hr.vals.length){const s=session();s.act=s.act||{};s.act.hrAvg=String(Math.round(hr.vals.reduce((x,y)=>x+y,0)/hr.vals.length));s.act.hrMax=String(Math.max(...hr.vals));save()}
-    hr={dev:null,vals:[]};renderActivity();return;
+    if(hr.vals.length){const s=db.sessions.find(x=>x.id===hr.sid);if(s){s.act=s.act||{};s.act.hrAvg=String(Math.round(hr.vals.reduce((x,y)=>x+y,0)/hr.vals.length));s.act.hrMax=String(Math.max(...hr.vals));save()}}
+    hr={dev:null,vals:[],sid:null,busy:false};renderActivity();return;
   }
+  if(hr.busy)return;hr.busy=true;
   try{
     const d=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}]});
     const ch=await(await(await d.gatt.connect()).getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
     await ch.startNotifications();
-    ch.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,b=(v.getUint8(0)&1)?v.getUint16(1,true):v.getUint8(1);hr.vals.push(b);$("hrnow").textContent="♥ "+b+" bpm"});
-    hr.dev=d;btn.textContent=L("Ferma e salva FC","Stop and save HR");
+    ch.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,b=(v.getUint8(0)&1)?v.getUint16(1,true):v.getUint8(1);if(b>0)hr.vals.push(b);$("hrnow").textContent="♥ "+b+" bpm"});
+    hr.dev=d;hr.sid=session().id;btn.textContent=L("Ferma e salva FC","Stop and save HR");
   }catch(e){if(e.name!=="NotFoundError")alert(L("Orologio non compatibile: inserisci i valori a mano.","Watch not compatible: enter values manually."))}
+  hr.busy=false;
 }
 function row(el){
   const card=el.closest("[data-ex]"),i=+el.closest(".set").dataset.i,e=day().ex.find(x=>x.id===card.dataset.ex),s=session();
