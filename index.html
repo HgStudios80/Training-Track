@@ -65,13 +65,21 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .meter{height:8px;border-radius:4px;background:var(--field);overflow:hidden}.meter i{display:block;height:100%;background:var(--red)}.meter i.ok{background:var(--ok)}
 .rec{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
 .hello{margin:14px 0 0}
+.swatches{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.sw{width:46px;height:46px;border-radius:50%;padding:0;border:3px solid transparent}.sw[aria-pressed=true]{border-color:var(--ink)}
+#cog{font-size:22px;padding:0 12px}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--field);border:1px solid var(--line);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}#toast.show{opacity:1}.hello::first-letter{text-transform:uppercase}
 body.notimer #go,body.notimer #rst,body.notimer #clock,body.notimer #pre{display:none}
 body.notimer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 </style>
+<script>
+const SKEY="training-tracker-settings",ACCENTS={blue:["#1f6feb","Blu","Blue"],green:["#1a7f37","Verde","Green"],purple:["#8250df","Viola","Purple"],orange:["#c2570c","Arancione","Orange"],red:["#d1242f","Rosso","Red"],pink:["#bf3989","Rosa","Pink"],teal:["#0f7b8a","Turchese","Teal"]};
+let cfg={color:"blue",timer:"up"};
+try{const o=JSON.parse(localStorage.getItem(SKEY));if(o){if(ACCENTS[o.color])cfg.color=o.color;if(o.timer==="down")cfg.timer="down"}}catch(e){}
+document.documentElement.style.setProperty("--red",ACCENTS[cfg.color][0]);
+</script>
 </head>
 <body>
-<header class="row"><h1>Training <b>Tracker</b></h1><button id="lang" class="fix"></button></header>
+<header class="row"><h1>Training <b>Tracker</b></h1><button id="cog" class="fix">⚙</button></header>
 <main>
 <section id="v-home"></section>
 <section id="v-train" hidden>
@@ -88,6 +96,7 @@ body.notimer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 <section id="v-prog" hidden>
   <h2>Progressi</h2><select id="psel" aria-label="Esercizio"></select><div id="prog"></div>
 </section>
+<section id="v-settings" hidden></section>
 <section id="v-plan" hidden>
   <h2>Scheda</h2><p class="mut">Le modifiche si salvano da sole. Lo storico resta.</p><div id="plan"></div>
   <h2>Backup</h2>
@@ -293,7 +302,7 @@ const elapsed=()=>(acc+(run?Date.now()-t0:0))/1000;
 function setRest(s){db.rest=s;const o=[...new Set([60,90,120,150,180,s])].sort((a,b)=>a-b);
   $("pre").innerHTML=o.map(x=>`<button data-s="${x}" aria-pressed="${x===s}">${fmtT(x)}</button>`).join("")}
 function tick(){
-  const s=elapsed(),over=s>=db.rest;$("clock").textContent=fmtT(s);$("bar").classList.toggle("over",run&&over);
+  const s=elapsed(),over=s>=db.rest;$("clock").textContent=fmtT(cfg.timer==="down"?Math.ceil(Math.max(0,db.rest-s)):s);$("bar").classList.toggle("over",run&&over);
   if(run&&over&&!beeped){beeped=true;beep()}
 }
 function beep(){
@@ -326,11 +335,11 @@ function weekCounts(list){
 function lineChart(pts,label,unit){
   if(!pts.length)return"";
   const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),x=i=>pts.length<2?160:12+i*296/(pts.length-1),y=v=>hi===lo?60:108-(v-lo)/(hi-lo)*96;
-  return `<div class="card"><p class="mut">${esc(label)}</p><p><b style="color:var(--red);font-size:24px">${pts[pts.length-1].v} ${esc(unit)}</b> <span class="mut">${L("ultimo","latest")} · max ${hi}</span></p><svg viewBox="0 0 320 120" role="img" aria-label="${esc(label)}"><polyline fill="none" stroke="#1f6feb" stroke-width="3" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#f2f2f4"/>`).join("")}</svg><p class="mut">${dit(pts[0].d)} → ${dit(pts[pts.length-1].d)}</p></div>`;
+  return `<div class="card"><p class="mut">${esc(label)}</p><p><b style="color:var(--red);font-size:24px">${pts[pts.length-1].v} ${esc(unit)}</b> <span class="mut">${L("ultimo","latest")} · max ${hi}</span></p><svg viewBox="0 0 320 120" role="img" aria-label="${esc(label)}"><polyline fill="none" style="stroke:var(--red)" stroke-width="3" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#f2f2f4"/>`).join("")}</svg><p class="mut">${dit(pts[0].d)} → ${dit(pts[pts.length-1].d)}</p></div>`;
 }
 function barChart(wc,label){
   const mx=Math.max(1,...wc.map(w=>w.n)),bw=28;
-  return `<div class="card"><p class="mut">${esc(label)}</p><svg class="bars" viewBox="0 0 320 120" role="img" aria-label="${esc(label)}">${wc.map((w,i)=>{const h=w.n/mx*76,x=8+i*39.5;return `<rect x="${x}" y="${92-h}" width="${bw}" height="${h}" rx="4" fill="#1f6feb"/><text class="n" x="${x+bw/2}" y="${88-h}">${w.n||""}</text><text x="${x+bw/2}" y="108">${w.w.slice(8)}/${w.w.slice(5,7)}</text>`}).join("")}</svg></div>`;
+  return `<div class="card"><p class="mut">${esc(label)}</p><svg class="bars" viewBox="0 0 320 120" role="img" aria-label="${esc(label)}">${wc.map((w,i)=>{const h=w.n/mx*76,x=8+i*39.5;return `<rect x="${x}" y="${92-h}" width="${bw}" height="${h}" rx="4" style="fill:var(--red)"/><text class="n" x="${x+bw/2}" y="${88-h}">${w.n||""}</text><text x="${x+bw/2}" y="108">${w.w.slice(8)}/${w.w.slice(5,7)}</text>`}).join("")}</svg></div>`;
 }
 const actLine=s=>{const a=s.act||{},p=[];
   if(a.hrAvg||a.hrMax)p.push(L("FC ","HR ")+(a.hrAvg||"–")+"/"+(a.hrMax||"–"));
@@ -366,7 +375,7 @@ function draw(){
   const k=$("psel").value,pts=sorted().reverse().filter(s=>s.ex[k]).map(s=>({d:s.date,v:best(s.ex[k])})).filter(p=>p.v>=0);
   if(!pts.length){$("prog").innerHTML=`<p class="mut">${L("Inserisci i pesi di questo esercizio per vedere l'andamento.","Enter weights for this exercise to see your progress.")}</p>`;return}
   const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),x=i=>pts.length<2?160:12+i*296/(pts.length-1),y=v=>hi===lo?60:108-(v-lo)/(hi-lo)*96;
-  $("prog").innerHTML=`<div class="card"><p><b style="color:var(--red);font-size:28px">${hi} kg</b> <span class="mut">${L("record","personal best")}</span></p><svg viewBox="0 0 320 120" role="img" aria-label="${L("Peso massimo per seduta","Top weight per session")}"><polyline fill="none" stroke="#1f6feb" stroke-width="3" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#f2f2f4"/>`).join("")}</svg><table>${pts.slice().reverse().slice(0,20).map(p=>`<tr><td>${dit(p.d)}</td><td>${p.v} kg</td></tr>`).join("")}</table></div>`;
+  $("prog").innerHTML=`<div class="card"><p><b style="color:var(--red);font-size:28px">${hi} kg</b> <span class="mut">${L("record","personal best")}</span></p><svg viewBox="0 0 320 120" role="img" aria-label="${L("Peso massimo per seduta","Top weight per session")}"><polyline fill="none" style="stroke:var(--red)" stroke-width="3" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#f2f2f4"/>`).join("")}</svg><table>${pts.slice().reverse().slice(0,20).map(p=>`<tr><td>${dit(p.d)}</td><td>${p.v} kg</td></tr>`).join("")}</table></div>`;
 }
 $("psel").onchange=draw;
 
@@ -436,7 +445,7 @@ $("file").onchange=async()=>{
 // ---------- home ----------
 function spark(v){
   if(v.length<2)return"";const lo=Math.min(...v),hi=Math.max(...v),x=i=>2+i*96/(v.length-1),y=q=>hi===lo?14:25-(q-lo)/(hi-lo)*22;
-  return `<svg viewBox="0 0 100 28" aria-hidden="true" style="margin-top:8px"><polyline fill="none" stroke="#1f6feb" stroke-width="2" points="${v.map((q,i)=>x(i)+","+y(q)).join(" ")}"/></svg>`;
+  return `<svg viewBox="0 0 100 28" aria-hidden="true" style="margin-top:8px"><polyline fill="none" style="stroke:var(--red)" stroke-width="2" points="${v.map((q,i)=>x(i)+","+y(q)).join(" ")}"/></svg>`;
 }
 function streak(list,goal){
   const c=new Map();for(const s of list){const w=isoD(monOf(s.date));c.set(w,(c.get(w)||0)+1)}
@@ -490,18 +499,37 @@ if(lang==="en"){
   $("note").placeholder="How did it go?";$("psel").setAttribute("aria-label","Exercise");
 }
 document.documentElement.lang=lang;
-$("lang").textContent=L("EN","IT");$("lang").setAttribute("aria-label",L("Switch to English","Passa all'italiano"));
-$("lang").onclick=()=>{try{localStorage.setItem(LKEY,lang==="it"?"en":"it");location.reload()}catch(e){alert(L("Impossibile salvare la lingua.","Cannot save the language."))}};
+$("cog").setAttribute("aria-label",L("Impostazioni","Settings"));
+
+// ---------- impostazioni ----------
+const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(cfg))}catch(e){alert(L("Impossibile salvare le impostazioni.","Cannot save the settings."))}};
+function renderSettings(){
+  const seg=(k,opts,cur)=>`<div class="filt" role="group">${opts.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${cur===v}">${t}</button>`).join("")}</div>`;
+  $("v-settings").innerHTML=`<h2>${L("Impostazioni","Settings")}</h2>
+  <div class="card"><h3>${L("Lingua","Language")}</h3>${seg("lang",[["it","Italiano"],["en","English"]],lang)}</div>
+  <div class="card"><h3>${L("Colore dell'app","App color")}</h3><div class="swatches" role="group" aria-label="${L("Colore dell'app","App color")}">${Object.entries(ACCENTS).map(([k,[c,it,en]])=>`<button class="sw" data-set="color" data-val="${k}" aria-pressed="${cfg.color===k}" aria-label="${L(it,en)}" style="background:${c}"></button>`).join("")}</div></div>
+  <div class="card"><h3>${L("Pausa tra le serie","Rest between sets")}</h3>${seg("timer",[["up",L("Cronometro","Stopwatch")],["down","Timer"]],cfg.timer)}
+  <p class="mut">${cfg.timer==="down"?L("Timer: conta alla rovescia dal tempo scelto e ti avvisa a zero.","Timer: counts down from the chosen time and alerts you at zero."):L("Cronometro: conta in avanti e ti avvisa al tempo scelto.","Stopwatch: counts up and alerts you at the chosen time.")}</p></div>`;
+}
+$("v-settings").onclick=ev=>{
+  const b=ev.target.closest("[data-set]");if(!b)return;const k=b.dataset.set,v=b.dataset.val;
+  if(k==="lang"){if(v===lang)return;try{localStorage.setItem(LKEY,v);sessionStorage.setItem("reopen","settings");location.reload()}catch(e){alert(L("Impossibile salvare la lingua.","Cannot save the language."))}return}
+  if(k==="color"&&ACCENTS[v]){cfg.color=v;document.documentElement.style.setProperty("--red",ACCENTS[v][0])}
+  if(k==="timer"&&(v==="up"||v==="down")){cfg.timer=v;tick()}
+  saveCfg();renderSettings();
+};
+$("cog").onclick=()=>show("settings");
 
 // ---------- navigazione ----------
 function show(v){
   document.body.classList.toggle("notimer",v!=="train");
-  for(const s of["home","train","hist","prog","plan"])$("v-"+s).hidden=s!==v;
+  for(const s of["home","train","hist","prog","plan","settings"])$("v-"+s).hidden=s!==v;
   for(const b of $("nav").children)b.dataset.v===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current");
-  ({home:renderHome,train:renderTrain,hist:renderHist,prog:renderProg,plan:renderPlan})[v]();scrollTo(0,0);
+  ({home:renderHome,train:renderTrain,hist:renderHist,prog:renderProg,plan:renderPlan,settings:renderSettings})[v]();scrollTo(0,0);
 }
 $("nav").onclick=ev=>{const b=ev.target.closest("[data-v]");if(b)show(b.dataset.v)};
-setRest(db.rest);show("home");
+setRest(db.rest);show("home");tick();
+if(sessionStorage.getItem("reopen")==="settings"){sessionStorage.removeItem("reopen");show("settings")}
 if(broken)alert(L("I dati salvati non sono leggibili: non verranno sovrascritti. Importa un backup.","Saved data cannot be read and will not be overwritten. Import a backup."));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
