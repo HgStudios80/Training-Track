@@ -64,7 +64,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .dot{width:22px;height:22px;border-radius:50%;margin:4px auto 0;border:2px solid var(--line)}.dot.on{background:var(--red);border-color:var(--red)}.dot.today{border-color:var(--ink)}
 .meter{height:8px;border-radius:4px;background:var(--field);overflow:hidden}.meter i{display:block;height:100%;background:var(--red)}.meter i.ok{background:var(--ok)}
 .rec{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
-.hello{margin:14px 0 0}.hello::first-letter{text-transform:uppercase}
+.hello{margin:14px 0 0}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--field);border:1px solid var(--line);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}#toast.show{opacity:1}.hello::first-letter{text-transform:uppercase}
 body.notimer #go,body.notimer #rst,body.notimer #clock,body.notimer #pre{display:none}
 body.notimer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 </style>
@@ -181,22 +182,28 @@ function progress(){
     const c=document.querySelector(`.card[data-ex="${e.id}"]`);if(c)c.classList.toggle("done",k>=e.sets)}
   $("sum").textContent=L(`Serie completate: ${ok} di ${tot}`,`Sets completed: ${ok} of ${tot}`);
 }
+function toast(t){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.append(e)}e.textContent=t;e.className="show";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",2200)}
 // ---------- attività ----------
 const ACTL=()=>({hrAvg:L("FC media (bpm)","Avg HR (bpm)"),hrMax:L("FC max (bpm)","Max HR (bpm)"),kcal:"kcal",steps:L("Passi","Steps"),km:"km"});
 function actDone(){
   const s=find(),a=s&&s.act||{},g=day().goal||{},ks=GOAL.filter(k=>num(g[k])),ok=ks.length>0&&ks.every(k=>num(a[k])>=num(g[k]));
   const c=$("act").firstElementChild;if(c)c.classList.toggle("done",ok);
+  const g2=$("savegoal");if(g2)g2.style.display=GOAL.some(k=>num(a[k]))?"":"none";
 }
 function renderActivity(){
   const s=find(),a=s&&s.act||{},g=day().goal||{},l=ACTL();
   $("act").innerHTML=`<div class="card"><h3>${L("Attività","Activity")}</h3><div class="acts">${ACT.map(k=>`<label class="mut">${l[k]}${num(g[k])?" · "+L("obiettivo","goal")+" "+g[k]:""}<input inputmode="decimal" data-a="${k}" value="${esc(a[k]||"")}" placeholder="–"></label>`).join("")}</div>
-  ${nat()?`<button id="watch" class="red" style="width:100%;margin-top:10px">${L("Leggi dall'orologio","Read from watch")}</button><div id="wlist"></div>`:""}<div class="row" style="margin-top:10px"><button id="savegoal">${L("Salva nella scheda","Save to plan")}</button>${navigator.bluetooth?`<button id="hrlive">${hr.dev?L("Ferma e salva FC","Stop and save HR"):L("FC live (Bluetooth)","Live HR (Bluetooth)")}</button>`:""}</div><p class="mut" id="hrnow"></p></div>`;
+  ${nat()?`<button id="watch" style="width:100%;margin-top:10px">${L("Leggi dall'orologio","Read from watch")}</button><div id="wlist"></div>`:""}<button id="savesession" class="red" style="width:100%;margin-top:10px">${L("Salva allenamento","Save workout")}</button><div class="row" style="margin-top:10px"><button id="savegoal">${L("Imposta come obiettivo","Set as goal")}</button>${navigator.bluetooth?`<button id="hrlive">${hr.dev?L("Ferma e salva FC","Stop and save HR"):L("FC live (Bluetooth)","Live HR (Bluetooth)")}</button>`:""}</div><p class="mut" id="hrnow"></p></div>`;
   actDone();
 }
 $("act").oninput=ev=>{const k=ev.target.dataset.a;if(!k)return;const s=session();s.act=s.act||{};s.act[k]=numStr(ev.target.value);save();actDone()};
 $("act").onclick=ev=>{
   if(ev.target.closest("#hrlive"))return hrToggle();
   if(ev.target.closest("#watch"))return watchRead();
+  if(ev.target.closest("#savesession")){
+    const s=find();if(!s||!used(s))return alert(L("Niente da salvare: inserisci almeno un peso, un dato o una nota.","Nothing to save yet: enter at least a weight, a value or a note."));
+    save();toast(L("Allenamento salvato ✓","Workout saved ✓"));return show("home");
+  }
   const wi=ev.target.closest("[data-wi]");if(wi){$("wlist").innerHTML="";return watchApply(+wi.dataset.wi<0?null:watchSt.list[+wi.dataset.wi])}
   if(!ev.target.closest("#savegoal"))return;
   const s=find(),a=s&&s.act||{},ks=GOAL.filter(k=>num(a[k])),d=day();
@@ -371,7 +378,7 @@ function renderPlan(open){
   ${d.ex.map(e=>`<div class="card" data-e="${e.id}"><input data-f="name" value="${esc(e.name)}" aria-label="${L("Esercizio","Exercise")}">
   <div class="row"><label class="mut">${L("Serie","Sets")}<input data-f="sets" inputmode="numeric" value="${e.sets}"></label><label class="mut">${L("Ripetizioni","Reps")}<input data-f="reps" value="${esc(e.reps)}"></label><label class="mut">${L("Recupero (s)","Rest (s)")}<input data-f="rest" inputmode="numeric" value="${e.rest}"></label></div>
   <div class="row"><label class="opt"><input type="checkbox" data-f="side" ${e.side?"checked":""}>${L("sx/dx","L/R")}</label><label class="opt"><input type="checkbox" data-f="timed" ${e.timed?"checked":""}>${L("a tempo","timed")}</label><button class="fix" data-a="up" aria-label="${L("Sposta su","Move up")}">↑</button><button class="fix" data-a="del">${L("Togli","Remove")}</button></div></div>`).join("")}
-  <button data-a="add">+ ${L("Esercizio","Exercise")}</button></details>`).join("");
+  <button data-a="add">+ ${L("Esercizio","Exercise")}</button>${db.days.length>1?`<button data-a="delday" style="margin-top:8px">${L("Elimina questo giorno","Delete this day")}</button>`:""}</details>`).join("")+`<button id="addday" class="red" style="width:100%;margin-top:12px">+ ${L("Giorno di allenamento","Training day")}</button>`;
 }
 $("plan").onchange=ev=>{
   if("wk"in ev.target.dataset){db.wk=parseInt(ev.target.value)||3;db=clean(db);save();ev.target.value=db.wk;return}
@@ -383,7 +390,16 @@ $("plan").onchange=ev=>{
   db=clean(db);save();
 };
 $("plan").onclick=ev=>{
+  if(ev.target.closest("#addday")){
+    const n=db.days.length,d={id:uid(),name:L("Giorno ","Day ")+(n<26?String.fromCharCode(65+n):n+1),goal:{},ex:[]};
+    db.days.push(d);save();renderPlan(d.id);const i=$("plan").querySelector(`[data-d="${d.id}"] [data-f="day"]`);if(i){i.scrollIntoView({block:"center"});i.select()}return;
+  }
   const a=ev.target.dataset.a;if(!a)return;const d=db.days.find(d=>d.id===ev.target.closest("[data-d]").dataset.d);
+  if(a==="delday"){
+    if(db.days.length<2)return;
+    if(!confirm(L("Eliminare il giorno "+d.name+" dalla scheda? Gli allenamenti già fatti restano nello storico.","Delete the day "+d.name+" from the plan? Past workouts stay in your history.")))return;
+    db.days=db.days.filter(x=>x.id!==d.id);if(dayId===d.id)dayId=db.days[0].id;save();return renderPlan();
+  }
   if(a==="add")d.ex.push({id:uid(),name:L("Nuovo esercizio","New exercise"),sets:3,reps:"8",rest:120,side:false,timed:false,note:""});
   else{const i=d.ex.findIndex(e=>e.id===ev.target.closest("[data-e]").dataset.e);
     if(a==="del"){if(!confirm(L("Togliere "+d.ex[i].name+" dalla scheda?","Remove "+d.ex[i].name+" from the plan?")))return;d.ex.splice(i,1)}

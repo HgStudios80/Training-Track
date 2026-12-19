@@ -20,7 +20,7 @@ App web per registrare gli allenamenti in palestra. HTML, CSS e JavaScript puri,
 La scheda iniziale è solo un esempio: modificala dalla sezione Scheda.
 
 ## App Android
-Oltre alla versione web c'è un'app Android (stesso codice, dentro un guscio Capacitor) che legge da **Health Connect** kcal, passi, km e frequenza cardiaca scritti dall'app del tuo orologio (Mi Fitness, Zepp, Garmin Connect, Samsung Health, ecc.). Nella card *Attività* il tasto *Leggi dall'orologio* compila i campi; poi *Salva nella scheda* li usa come obiettivo. Serve Android 8 o superiore; su Android 13 e precedenti installa *Health Connect* dal Play Store. L'APK si scarica dalla sezione *Releases* (tag `latest`) e si compila con GitHub Actions; per ricompilarlo in locale: `npm ci && npm run sync` e poi `./gradlew assembleDebug` in `android/`.
+Oltre alla versione web c'è un'app Android (stesso codice, dentro un guscio Capacitor) che legge da **Health Connect** kcal, passi, km e frequenza cardiaca scritti dall'app del tuo orologio (Mi Fitness, Zepp, Garmin Connect, Samsung Health, ecc.). Nella card *Attività* il tasto *Leggi dall'orologio* compila i campi; poi *Salva nella scheda* li usa come obiettivo. Nella Scheda puoi creare ed eliminare i giorni di allenamento. Serve Android 8 o superiore; su Android 13 e precedenti installa *Health Connect* dal Play Store. L'APK si scarica dalla sezione *Releases* (tag `latest`) e si compila con GitHub Actions; per ricompilarlo in locale: `npm ci && npm run sync` e poi `./gradlew assembleDebug` in `android/`.
 
 ## Pubblicazione
 Serve un indirizzo https, per esempio GitHub Pages (Settings → Pages → branch `main`, cartella `/`). Con il piano GitHub gratuito Pages richiede un repo pubblico.
