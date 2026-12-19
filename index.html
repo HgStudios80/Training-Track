@@ -378,7 +378,7 @@ function renderPlan(open){
   ${d.ex.map(e=>`<div class="card" data-e="${e.id}"><input data-f="name" value="${esc(e.name)}" aria-label="${L("Esercizio","Exercise")}">
   <div class="row"><label class="mut">${L("Serie","Sets")}<input data-f="sets" inputmode="numeric" value="${e.sets}"></label><label class="mut">${L("Ripetizioni","Reps")}<input data-f="reps" value="${esc(e.reps)}"></label><label class="mut">${L("Recupero (s)","Rest (s)")}<input data-f="rest" inputmode="numeric" value="${e.rest}"></label></div>
   <div class="row"><label class="opt"><input type="checkbox" data-f="side" ${e.side?"checked":""}>${L("sx/dx","L/R")}</label><label class="opt"><input type="checkbox" data-f="timed" ${e.timed?"checked":""}>${L("a tempo","timed")}</label><button class="fix" data-a="up" aria-label="${L("Sposta su","Move up")}">↑</button><button class="fix" data-a="del">${L("Togli","Remove")}</button></div></div>`).join("")}
-  <button data-a="add">+ ${L("Esercizio","Exercise")}</button></details>`).join("");
+  <button data-a="add">+ ${L("Esercizio","Exercise")}</button>${db.days.length>1?`<button data-a="delday" style="margin-top:8px">${L("Elimina questo giorno","Delete this day")}</button>`:""}</details>`).join("")+`<button id="addday" class="red" style="width:100%;margin-top:12px">+ ${L("Giorno di allenamento","Training day")}</button>`;
 }
 $("plan").onchange=ev=>{
   if("wk"in ev.target.dataset){db.wk=parseInt(ev.target.value)||3;db=clean(db);save();ev.target.value=db.wk;return}
@@ -390,7 +390,16 @@ $("plan").onchange=ev=>{
   db=clean(db);save();
 };
 $("plan").onclick=ev=>{
+  if(ev.target.closest("#addday")){
+    const n=db.days.length,d={id:uid(),name:L("Giorno ","Day ")+(n<26?String.fromCharCode(65+n):n+1),goal:{},ex:[]};
+    db.days.push(d);save();renderPlan(d.id);const i=$("plan").querySelector(`[data-d="${d.id}"] [data-f="day"]`);if(i){i.scrollIntoView({block:"center"});i.select()}return;
+  }
   const a=ev.target.dataset.a;if(!a)return;const d=db.days.find(d=>d.id===ev.target.closest("[data-d]").dataset.d);
+  if(a==="delday"){
+    if(db.days.length<2)return;
+    if(!confirm(L("Eliminare il giorno "+d.name+" dalla scheda? Gli allenamenti già fatti restano nello storico.","Delete the day "+d.name+" from the plan? Past workouts stay in your history.")))return;
+    db.days=db.days.filter(x=>x.id!==d.id);if(dayId===d.id)dayId=db.days[0].id;save();return renderPlan();
+  }
   if(a==="add")d.ex.push({id:uid(),name:L("Nuovo esercizio","New exercise"),sets:3,reps:"8",rest:120,side:false,timed:false,note:""});
   else{const i=d.ex.findIndex(e=>e.id===ev.target.closest("[data-e]").dataset.e);
     if(a==="del"){if(!confirm(L("Togliere "+d.ex[i].name+" dalla scheda?","Remove "+d.ex[i].name+" from the plan?")))return;d.ex.splice(i,1)}
