@@ -11,6 +11,7 @@ A web app to log your gym workouts. Plain HTML, CSS and JavaScript: no build ste
 - Large rest stopwatch that starts when you tick a set, with an alert at your chosen time
 - Activity data per session (heart rate, kcal, steps, km) and daily goals, updated from a session only when you choose
 - Warm-up checklist and notes for each session
+- Settings (gear icon): language, app color, and a choice between stopwatch (counts up) and timer (counts down) for rest
 - Home with a weekly summary, last workout, recent records and a weekly workout goal
 - History with a filter by training day and charts (heart rate, kcal, steps, km, workouts per week)
 - Progress chart and personal record for each exercise
