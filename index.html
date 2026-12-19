@@ -418,10 +418,18 @@ $("plan").onclick=ev=>{
 
 // ---------- backup ----------
 async function give(name,text,type){
+  const cap=nat();
+  if(cap){ // app Android: la WebView non supporta share di file né download da blob
+    try{
+      const w=await cap.nativePromise("Filesystem","writeFile",{path:name,data:text,directory:"CACHE",encoding:"utf8"});
+      await cap.nativePromise("Share","share",{title:name,files:[w.uri],dialogTitle:name});
+    }catch(e){if(!/cancel/i.test(String(e&&(e.message||e))))alert(L("Impossibile esportare il file.","Could not export the file.")+" "+(e&&e.message||e))}
+    return;
+  }
   const file=new File([text],name,{type});
   if(navigator.canShare&&/iPhone|iPad|Android/.test(navigator.userAgent)&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return}}
-  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 $("exp").onclick=()=>give("training-backup-"+today()+".json",JSON.stringify(db,null,1),"application/json");
 $("csv").onclick=()=>{
