@@ -64,7 +64,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .dot{width:22px;height:22px;border-radius:50%;margin:4px auto 0;border:2px solid var(--line)}.dot.on{background:var(--red);border-color:var(--red)}.dot.today{border-color:var(--ink)}
 .meter{height:8px;border-radius:4px;background:var(--field);overflow:hidden}.meter i{display:block;height:100%;background:var(--red)}.meter i.ok{background:var(--ok)}
 .rec{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
-.hello{margin:14px 0 0}.hello::first-letter{text-transform:uppercase}
+.hello{margin:14px 0 0}
+#toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--field);border:1px solid var(--line);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}#toast.show{opacity:1}.hello::first-letter{text-transform:uppercase}
 body.notimer #go,body.notimer #rst,body.notimer #clock,body.notimer #pre{display:none}
 body.notimer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 </style>
@@ -181,22 +182,28 @@ function progress(){
     const c=document.querySelector(`.card[data-ex="${e.id}"]`);if(c)c.classList.toggle("done",k>=e.sets)}
   $("sum").textContent=L(`Serie completate: ${ok} di ${tot}`,`Sets completed: ${ok} of ${tot}`);
 }
+function toast(t){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.append(e)}e.textContent=t;e.className="show";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",2200)}
 // ---------- attività ----------
 const ACTL=()=>({hrAvg:L("FC media (bpm)","Avg HR (bpm)"),hrMax:L("FC max (bpm)","Max HR (bpm)"),kcal:"kcal",steps:L("Passi","Steps"),km:"km"});
 function actDone(){
   const s=find(),a=s&&s.act||{},g=day().goal||{},ks=GOAL.filter(k=>num(g[k])),ok=ks.length>0&&ks.every(k=>num(a[k])>=num(g[k]));
   const c=$("act").firstElementChild;if(c)c.classList.toggle("done",ok);
+  const g2=$("savegoal");if(g2)g2.style.display=GOAL.some(k=>num(a[k]))?"":"none";
 }
 function renderActivity(){
   const s=find(),a=s&&s.act||{},g=day().goal||{},l=ACTL();
   $("act").innerHTML=`<div class="card"><h3>${L("Attività","Activity")}</h3><div class="acts">${ACT.map(k=>`<label class="mut">${l[k]}${num(g[k])?" · "+L("obiettivo","goal")+" "+g[k]:""}<input inputmode="decimal" data-a="${k}" value="${esc(a[k]||"")}" placeholder="–"></label>`).join("")}</div>
-  ${nat()?`<button id="watch" class="red" style="width:100%;margin-top:10px">${L("Leggi dall'orologio","Read from watch")}</button><div id="wlist"></div>`:""}<div class="row" style="margin-top:10px"><button id="savegoal">${L("Salva nella scheda","Save to plan")}</button>${navigator.bluetooth?`<button id="hrlive">${hr.dev?L("Ferma e salva FC","Stop and save HR"):L("FC live (Bluetooth)","Live HR (Bluetooth)")}</button>`:""}</div><p class="mut" id="hrnow"></p></div>`;
+  ${nat()?`<button id="watch" style="width:100%;margin-top:10px">${L("Leggi dall'orologio","Read from watch")}</button><div id="wlist"></div>`:""}<button id="savesession" class="red" style="width:100%;margin-top:10px">${L("Salva allenamento","Save workout")}</button><div class="row" style="margin-top:10px"><button id="savegoal">${L("Imposta come obiettivo","Set as goal")}</button>${navigator.bluetooth?`<button id="hrlive">${hr.dev?L("Ferma e salva FC","Stop and save HR"):L("FC live (Bluetooth)","Live HR (Bluetooth)")}</button>`:""}</div><p class="mut" id="hrnow"></p></div>`;
   actDone();
 }
 $("act").oninput=ev=>{const k=ev.target.dataset.a;if(!k)return;const s=session();s.act=s.act||{};s.act[k]=numStr(ev.target.value);save();actDone()};
 $("act").onclick=ev=>{
   if(ev.target.closest("#hrlive"))return hrToggle();
   if(ev.target.closest("#watch"))return watchRead();
+  if(ev.target.closest("#savesession")){
+    const s=find();if(!s||!used(s))return alert(L("Niente da salvare: inserisci almeno un peso, un dato o una nota.","Nothing to save yet: enter at least a weight, a value or a note."));
+    save();toast(L("Allenamento salvato ✓","Workout saved ✓"));return show("home");
+  }
   const wi=ev.target.closest("[data-wi]");if(wi){$("wlist").innerHTML="";return watchApply(+wi.dataset.wi<0?null:watchSt.list[+wi.dataset.wi])}
   if(!ev.target.closest("#savegoal"))return;
   const s=find(),a=s&&s.act||{},ks=GOAL.filter(k=>num(a[k])),d=day();
