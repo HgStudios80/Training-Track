@@ -42,6 +42,19 @@ header{padding-top:calc(14px + env(safe-area-inset-top))}
 #v-clients .filt{margin:14px 0}
 #v-clients select{margin:8px 0 14px}
 #v-clients table td,#v-clients table th{padding:4px 0;vertical-align:top;text-align:left}
+.chead{justify-content:space-between;margin:14px 0 10px}.chead>.fix{min-width:44px}
+.av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
+.tile.ath{display:flex;align-items:center;gap:14px;padding:14px 16px}.ath .atxt{flex:1;display:flex;flex-direction:column;gap:2px}.ath .asp{width:70px}.ath .asp svg{margin:0!important;height:30px}
+.ahead{display:flex;align-items:center;gap:14px;margin:6px 0 14px}.ahead h2{margin:0 0 2px}.ahead p{margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:6px}.stats .card{margin:0!important;padding:12px!important;text-align:center;display:flex;flex-direction:column}.stats b{font-size:22px;color:var(--red)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 16px;background:var(--field);padding:4px;border-radius:12px}.tabs button{border:0;background:transparent;font-size:13px;padding:0 2px;min-height:40px}.tabs button[aria-selected=true]{background:var(--red);color:#fff}
+.menu{position:relative;flex:none}.menu summary{list-style:none;width:44px;height:44px;justify-content:center;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:22px}.menu summary::-webkit-details-marker{display:none}
+.menubox{position:absolute;right:0;top:50px;z-index:6;width:230px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.cw summary{justify-content:space-between;gap:10px}.pill{flex:none;font-size:12px;color:var(--mut);background:var(--field);border-radius:20px;padding:3px 10px;font-weight:400}
+.ex{border-top:1px solid var(--line);padding:12px 0 2px;margin-top:12px}.exh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.exh .top{color:var(--ok);font-weight:700;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.linkbtn{width:100%;margin-top:8px;background:transparent;border:0;color:var(--mut);font-weight:400;text-decoration:underline}
+.empty{text-align:center}
 #plan .card{padding:16px;margin-bottom:16px}
 #plan .card .card{background:var(--bg,transparent);margin:14px 0 0;padding:14px}
 #plan details>label,#plan details>.row,#plan details>p{display:block;margin-top:14px}
@@ -474,7 +487,7 @@ $("file").onchange=async()=>{
 
 // ---------- atleti: dati di altre persone (sola lettura, separati dai tuoi) ----------
 const CKEY="training-tracker-clients";
-let clients=[],cOpen=null,cDay="all",cEx="",cTarget=null;
+let clients=[],cOpen=null,cDay="all",cEx="",cTarget=null,cTab="sum";
 try{const r=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(r))for(const c of r){try{clients.push({id:String(c.id).replace(/[^\w-]/g,""),name:String(c.name).slice(0,40),at:String(c.at).slice(0,10),data:clean(c.data)})}catch(e){}}}catch(e){}
 function saveClients(){
   try{localStorage.setItem(CKEY,JSON.stringify(clients));return true}
@@ -482,6 +495,8 @@ function saveClients(){
 }
 const cSess=c=>c.data.sessions.filter(used).sort((a,b)=>b.date.localeCompare(a.date));
 const kb=c=>Math.max(1,Math.round(JSON.stringify(c.data).length/1024));
+const ini=n=>(n.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("")||"?").toUpperCase();
+const cTabs=()=>[["sum",L("Riepilogo","Summary")],["wk",L("Allenamenti","Workouts")],["prog",L("Progressi","Progress")],["plan",L("Scheda","Plan")]];
 function renderClients(){
   const c=clients.find(x=>x.id===cOpen);
   if(!c){cOpen=null;return renderClientList()}
@@ -492,31 +507,38 @@ function renderClients(){
   const exs=new Map();for(const s of all)for(const[k,x]of Object.entries(s.ex))if(x.sets.some(filled))exs.set(k,x.name);
   if(!exs.has(cEx))cEx=exs.size?[...exs.keys()][0]:"";
   const pts=cEx?asc.filter(s=>s.ex[cEx]).map(s=>({d:s.date,v:best(s.ex[cEx])})).filter(p=>p.v>=0):[];
-  $("v-clients").innerHTML=`<button data-cback="1">← ${L("Atleti","Athletes")}</button>
-  <h2>${esc(c.name)}</h2>
-  <p class="mut">${L("Sola lettura · importato il ","Read-only · imported on ")}${dit(c.at)} · ${kb(c)} KB</p>
+  if(!cTabs().some(t=>t[0]===cTab))cTab="sum";
+  let body="";
+  if(cTab==="sum"){
+    body=list.length?barChart(weekCounts(list),L("Allenamenti per settimana (da lunedì)","Workouts per week (from Monday)"))+lineChart(ser("hrAvg"),L("FC media","Avg HR"),"bpm")+lineChart(ser("kcal"),L("Kcal bruciate","Calories burned"),"kcal")+lineChart(ser("steps"),L("Passi","Steps"),L("passi","steps"))+lineChart(ser("km"),L("Distanza","Distance"),"km"):`<p class="mut">${L("Nessun allenamento registrato.","No workouts logged.")}</p>`;
+  }else if(cTab==="wk"){
+    body=list.map(s=>{const rows=Object.values(s.ex).filter(x=>x.sets.some(filled));
+      return `<details class="card cw"><summary><span><b>${dit(s.date)}</b> · ${esc(s.dayName)}</span><span class="pill">${rows.length} ${rows.length===1?L("esercizio","exercise"):L("esercizi","exercises")}</span></summary>${actLine(s)?`<p class="mut">${esc(actLine(s))}</p>`:""}${rows.map(x=>{const bw=best(x);return `<div class="ex"><div class="exh"><b>${esc(x.name)}</b>${bw>=0?`<span class="top">${bw} kg</span>`:""}</div><div class="chips">${x.sets.filter(filled).map(r=>`<span class="chip">${esc((x.side?(r.a||"–")+"/"+(r.b||"–"):r.a||"–")+" kg × "+(r.r||"–")+(x.timed?" s":""))}</span>`).join("")}</div></div>`}).join("")}${s.note?`<p class="mut">${esc(s.note)}</p>`:""}</details>`}).join("")||`<p class="mut">${L("Nessun allenamento registrato.","No workouts logged.")}</p>`;
+  }else if(cTab==="prog"){
+    const recs=[...exs].map(([k,n])=>({n,v:Math.max(-1,...all.filter(s=>s.ex[k]).map(s=>best(s.ex[k])))})).filter(r=>r.v>=0).sort((a,b)=>b.v-a.v);
+    body=exs.size?`<div class="card"><h3>${L("Progressi per esercizio","Progress by exercise")}</h3><select data-cex aria-label="${L("Esercizio","Exercise")}">${[...exs].map(([k,n])=>`<option value="${esc(k)}" ${k===cEx?"selected":""}>${esc(n)}</option>`).join("")}</select>${lineChart(pts,L("Carico massimo","Top weight"),"kg")}</div>`+(recs.length?`<div class="card"><h3>${L("Carichi massimi","Top weights")}</h3>${recs.map(r=>`<div class="rec"><span>${esc(r.n)}</span><b>${r.v} kg</b></div>`).join("")}</div>`:""):`<p class="mut">${L("Nessun peso registrato.","No weights logged.")}</p>`;
+  }else{
+    body=c.data.days.map(d=>`<div class="card"><h3>${esc(d.name)}</h3>${d.ex.map(e=>`<div class="rec"><span>${esc(e.name)}</span><span class="mut">${e.sets}×${esc(e.reps)}${e.side?" "+L("a lato","per side"):""} · ${e.rest}s</span></div>`).join("")||`<p class="mut">–</p>`}</div>`).join("");
+  }
+  $("v-clients").innerHTML=`<div class="row chead"><button class="fix" data-cback="1">← ${L("Atleti","Athletes")}</button><details class="menu fix"><summary aria-label="${L("Altre azioni","More actions")}">⋯</summary><div class="menubox"><button data-cupd="${c.id}">${L("Aggiorna con nuovo file","Update from new file")}</button><button data-cdel="${c.id}">${L("Elimina questi dati","Delete this data")}</button></div></details></div>
+  <div class="ahead"><span class="av">${esc(ini(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="mut">${L("Sola lettura · importato il ","Read-only · imported on ")}${dit(c.at)} · ${kb(c)} KB</p></div></div>
+  <div class="stats"><div class="card"><b>${list.filter(s=>s.date.startsWith(month)).length}</b><span class="mut">${L("questo mese","this month")}</span></div><div class="card"><b>${list.length}</b><span class="mut">${L("in totale","in total")}</span></div><div class="card"><b>${list[0]?dit(list[0].date).slice(0,5):"–"}</b><span class="mut">${L("ultimo","last")}</span></div></div>
   <div class="filt" role="group" aria-label="${L("Giorno di allenamento","Workout day")}"><button data-cd="all" aria-pressed="${cDay==="all"}">${L("Tutti","All")}</button>${c.data.days.map(d=>`<button data-cd="${d.id}" aria-pressed="${cDay===d.id}">${esc(d.name)}</button>`).join("")}</div>
-  <p class="mut">${list.filter(s=>s.date.startsWith(month)).length} ${L("allenamenti questo mese","workout(s) this month")} · ${list.length} ${L("in totale","in total")}</p>`+
-  (list.length?barChart(weekCounts(list),L("Allenamenti per settimana (da lunedì)","Workouts per week (from Monday)"))+lineChart(ser("hrAvg"),L("FC media","Avg HR"),"bpm")+lineChart(ser("kcal"),L("Kcal bruciate","Calories burned"),"kcal")+lineChart(ser("steps"),L("Passi","Steps"),L("passi","steps"))+lineChart(ser("km"),L("Distanza","Distance"),"km"):"")+
-  (exs.size?`<div class="card"><h3>${L("Progressi per esercizio","Progress by exercise")}</h3><select data-cex aria-label="${L("Esercizio","Exercise")}">${[...exs].map(([k,n])=>`<option value="${esc(k)}" ${k===cEx?"selected":""}>${esc(n)}</option>`).join("")}</select>${lineChart(pts,L("Carico massimo","Top weight"),"kg")}</div>`:"")+
-  (list.map(s=>{const rows=Object.values(s.ex).filter(x=>x.sets.some(filled));return `<details class="card"><summary>${dit(s.date)} · ${esc(s.dayName)}</summary>${actLine(s)?`<p class="mut">${esc(actLine(s))}</p>`:""}${rows.length?`<table>${rows.map(x=>`<tr><th>${esc(x.name)}</th><td>${x.sets.filter(filled).map(r=>esc((x.side?(r.a||"–")+"/"+(r.b||"–"):r.a||"–")+" kg × "+(r.r||"–")+(x.timed?" s":""))).join("<br>")}</td></tr>`).join("")}</table>`:""}${s.note?`<p class="mut">${esc(s.note)}</p>`:""}</details>`}).join("")||`<p class="mut">${L("Nessun allenamento registrato.","No workouts logged.")}</p>`)+
-  `<details class="card"><summary>${L("Scheda di","Plan of")} ${esc(c.name)}</summary>${c.data.days.map(d=>`<h3 style="margin-top:14px">${esc(d.name)}</h3><table>${d.ex.map(e=>`<tr><th>${esc(e.name)}</th><td>${e.sets}×${esc(e.reps)}${e.side?" "+L("a lato","per side"):""} · ${e.rest}s</td></tr>`).join("")}</table>`).join("")}</details>
-  <div class="row"><button data-cupd="${c.id}">${L("Aggiorna con nuovo file","Update from new file")}</button><button data-cdel="${c.id}">${L("Elimina questi dati","Delete this data")}</button></div>`;
+  <div class="tabs" role="tablist">${cTabs().map(([k,t])=>`<button role="tab" data-ct="${k}" aria-selected="${cTab===k}">${t}</button>`).join("")}</div>`+body;
 }
 function renderClientList(){
-  $("v-clients").innerHTML=`<h2>${L("Atleti","Athletes")}</h2>
-  <p class="mut">${L("Importa il backup di un'altra persona per vederne gli allenamenti. I tuoi dati non vengono toccati né mescolati.","Import another person's backup to see their workouts. Your own data is never touched or mixed in.")}</p>
-  <button class="red" style="width:100%;margin:8px 0 16px" data-cimp="1">${L("Importa dati di un'altra persona","Import another person's data")}</button>`+
-  (clients.map(c=>{const l=cSess(c);return `<div class="card"><h3>${esc(c.name)}</h3><p class="mut">${l.length} ${L("allenamenti","workouts")}${l[0]?" · "+L("ultimo ","last ")+dit(l[0].date):""}<br>${L("Importato il ","Imported on ")}${dit(c.at)} · ${kb(c)} KB</p><div class="row"><button class="red" data-copen="${c.id}">${L("Apri","Open")}</button><button data-cdel="${c.id}">${L("Elimina","Delete")}</button></div></div>`}).join("")||`<p class="mut">${L("Nessun dato importato.","No data imported.")}</p>`)+
-  (clients.length>1?`<button style="width:100%" data-cdelall="1">${L("Elimina tutti i dati importati","Delete all imported data")}</button>`:"");
+  $("v-clients").innerHTML=`<div class="row chead"><h2 style="margin:0">${L("Atleti","Athletes")}</h2><button class="red fix" data-cimp="1">+ ${L("Aggiungi","Add")}</button></div>`+
+  (clients.map(c=>{const l=cSess(c);return `<button class="tile ath" data-copen="${c.id}"><span class="av">${esc(ini(c.name))}</span><span class="atxt"><b>${esc(c.name)}</b><span class="mut">${l.length} ${L("allenamenti","workouts")}${l[0]?" · "+L("ultimo ","last ")+dit(l[0].date):""}</span></span><span class="asp">${spark(weekCounts(l).map(w=>w.n))}</span><span class="mut" aria-hidden="true">›</span></button>`}).join("")||`<div class="card empty"><h3>${L("Nessun atleta","No athletes yet")}</h3><p class="mut">${L("Qui vedi gli allenamenti di un'altra persona, per esempio un cliente. Importa il suo backup: i tuoi dati non vengono toccati né mescolati.","Here you can see another person's workouts, such as a client. Import their backup: your own data is never touched or mixed in.")}</p><button class="red" data-cimp="1" style="width:100%">+ ${L("Importa un backup","Import a backup")}</button></div>`)+
+  (clients.length>1?`<button class="linkbtn" data-cdelall="1">${L("Elimina tutti i dati importati","Delete all imported data")}</button>`:"");
 }
 $("v-clients").onclick=ev=>{
   const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.cimp){cTarget=null;$("cfile").click();return}
   if(d.cupd){cTarget=d.cupd;$("cfile").click();return}
-  if(d.copen){cOpen=d.copen;cDay="all";cEx="";renderClients();scrollTo(0,0);return}
+  if(d.copen){cOpen=d.copen;cDay="all";cEx="";cTab="sum";renderClients();scrollTo(0,0);return}
   if(d.cback){cOpen=null;renderClients();scrollTo(0,0);return}
   if(d.cd){cDay=d.cd;renderClients();return}
+  if(d.ct){cTab=d.ct;renderClients();return}
   if(d.cdel){const c=clients.find(x=>x.id===d.cdel);if(!c||!confirm(L("Eliminare i dati di "+c.name+"? Non si può annullare. I tuoi dati restano intatti.","Delete the data of "+c.name+"? This cannot be undone. Your own data stays intact.")))return;
     const old=clients;clients=clients.filter(x=>x.id!==c.id);if(!saveClients())clients=old;cOpen=null;renderClients();return}
   if(d.cdelall){if(!confirm(L("Eliminare i dati di tutte le persone importate? I tuoi dati restano intatti.","Delete all imported people's data? Your own data stays intact.")))return;
