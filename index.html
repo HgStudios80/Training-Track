@@ -602,6 +602,7 @@ document.documentElement.lang=lang;
 $("cog").setAttribute("aria-label",L("Impostazioni","Settings"));
 
 // ---------- impostazioni ----------
+const APP_VERSION="1.1.0";
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(cfg))}catch(e){alert(L("Impossibile salvare le impostazioni.","Cannot save the settings."))}};
 function renderSettings(){
   const seg=(k,opts,cur)=>`<div class="filt" role="group">${opts.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${cur===v}">${t}</button>`).join("")}</div>`;
@@ -609,7 +610,8 @@ function renderSettings(){
   <div class="card"><h3>${L("Lingua","Language")}</h3>${seg("lang",[["it","Italiano"],["en","English"]],lang)}</div>
   <div class="card"><h3>${L("Colore dell'app","App color")}</h3><div class="swatches" role="group" aria-label="${L("Colore dell'app","App color")}">${Object.entries(ACCENTS).map(([k,[c,it,en]])=>`<button class="sw" data-set="color" data-val="${k}" aria-pressed="${cfg.color===k}" aria-label="${L(it,en)}" style="background:${c}"></button>`).join("")}</div></div>
   <div class="card"><h3>${L("Pausa tra le serie","Rest between sets")}</h3>${seg("timer",[["up",L("Cronometro","Stopwatch")],["down","Timer"]],cfg.timer)}
-  <p class="mut">${cfg.timer==="down"?L("Timer: conta alla rovescia dal tempo scelto e ti avvisa a zero.","Timer: counts down from the chosen time and alerts you at zero."):L("Cronometro: conta in avanti e ti avvisa al tempo scelto.","Stopwatch: counts up and alerts you at the chosen time.")}</p></div>`;
+  <p class="mut">${cfg.timer==="down"?L("Timer: conta alla rovescia dal tempo scelto e ti avvisa a zero.","Timer: counts down from the chosen time and alerts you at zero."):L("Cronometro: conta in avanti e ti avvisa al tempo scelto.","Stopwatch: counts up and alerts you at the chosen time.")}</p></div>
+  <div class="card"><h3>${L("Versione","Version")}</h3><p class="mut">Training Tracker ${APP_VERSION}</p></div>`;
 }
 $("v-settings").onclick=ev=>{
   const b=ev.target.closest("[data-set]");if(!b)return;const k=b.dataset.set,v=b.dataset.val;
