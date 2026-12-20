@@ -42,6 +42,16 @@ header{padding-top:calc(14px + env(safe-area-inset-top))}
 #v-clients .filt{margin:14px 0}
 #v-clients select{margin:8px 0 14px}
 #v-clients table td,#v-clients table th{padding:4px 0;vertical-align:top;text-align:left}
+#plan .card{padding:16px;margin-bottom:16px}
+#plan .card .card{background:var(--bg,transparent);margin:14px 0 0;padding:14px}
+#plan details>label,#plan details>.row,#plan details>p{display:block;margin-top:14px}
+#plan details>p{margin-bottom:0}
+#plan .card .row{gap:12px;margin-top:12px}
+#plan .row>label{display:flex;flex-direction:column;gap:6px}
+#plan label.mut input{margin-top:6px}
+#plan [data-a=add]{width:100%;margin-top:16px}
+#plan [data-a=delday]{width:100%;margin-top:12px}
+#psave{position:sticky;bottom:12px;z-index:5;width:100%;margin-top:16px;min-height:52px;font-size:17px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 details summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 .chk{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
 .chk input,.opt input{width:22px;height:22px;flex:none;accent-color:var(--red)}
@@ -107,7 +117,7 @@ document.documentElement.style.setProperty("--red",ACCENTS[cfg.color][0]);
 <input type="file" id="cfile" accept=".json,application/json" hidden>
 <section id="v-settings" hidden></section>
 <section id="v-plan" hidden>
-  <h2>Scheda</h2><p class="mut">Le modifiche si salvano da sole. Lo storico resta.</p><div id="plan"></div>
+  <h2>Scheda</h2><p class="mut">Le modifiche si salvano da sole, o con il tasto Salva. Lo storico resta.</p><div id="plan"></div>
   <h2>Backup</h2>
   <p class="mut">I dati stanno solo su questo telefono. Esporta un backup ogni tanto.</p>
   <div class="row"><button id="exp" class="red">Esporta</button><button id="imp">Importa</button><button id="csv">CSV</button></div>
@@ -396,7 +406,7 @@ function renderPlan(open){
   ${d.ex.map(e=>`<div class="card" data-e="${e.id}"><input data-f="name" value="${esc(e.name)}" aria-label="${L("Esercizio","Exercise")}">
   <div class="row"><label class="mut">${L("Serie","Sets")}<input data-f="sets" inputmode="numeric" value="${e.sets}"></label><label class="mut">${L("Ripetizioni","Reps")}<input data-f="reps" value="${esc(e.reps)}"></label><label class="mut">${L("Recupero (s)","Rest (s)")}<input data-f="rest" inputmode="numeric" value="${e.rest}"></label></div>
   <div class="row"><label class="opt"><input type="checkbox" data-f="side" ${e.side?"checked":""}>${L("sx/dx","L/R")}</label><label class="opt"><input type="checkbox" data-f="timed" ${e.timed?"checked":""}>${L("a tempo","timed")}</label><button class="fix" data-a="up" aria-label="${L("Sposta su","Move up")}">↑</button><button class="fix" data-a="del">${L("Togli","Remove")}</button></div></div>`).join("")}
-  <button data-a="add">+ ${L("Esercizio","Exercise")}</button>${db.days.length>1?`<button data-a="delday" style="margin-top:8px">${L("Elimina questo giorno","Delete this day")}</button>`:""}</details>`).join("")+`<button id="addday" class="red" style="width:100%;margin-top:12px">+ ${L("Giorno di allenamento","Training day")}</button>`;
+  <button data-a="add">+ ${L("Esercizio","Exercise")}</button>${db.days.length>1?`<button data-a="delday" style="margin-top:8px">${L("Elimina questo giorno","Delete this day")}</button>`:""}</details>`).join("")+`<button id="addday" style="width:100%;margin-top:4px">+ ${L("Giorno di allenamento","Training day")}</button><button id="psave" class="red">${L("Salva scheda","Save plan")}</button>`;
 }
 $("plan").onchange=ev=>{
   if("wk"in ev.target.dataset){db.wk=parseInt(ev.target.value)||3;db=clean(db);save();ev.target.value=db.wk;return}
@@ -408,6 +418,8 @@ $("plan").onchange=ev=>{
   db=clean(db);save();
 };
 $("plan").onclick=ev=>{
+  const sv=ev.target.closest("#psave");
+  if(sv){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();db=clean(db);save();sv.textContent="✓ "+L("Salvato","Saved");setTimeout(()=>{if(sv.isConnected)sv.textContent=L("Salva scheda","Save plan")},1500);return}
   if(ev.target.closest("#addday")){
     const n=db.days.length,d={id:uid(),name:L("Giorno ","Day ")+(n<26?String.fromCharCode(65+n):n+1),goal:{},ex:[]};
     db.days.push(d);save();renderPlan(d.id);const i=$("plan").querySelector(`[data-d="${d.id}"] [data-f="day"]`);if(i){i.scrollIntoView({block:"center"});i.select()}return;
@@ -580,7 +592,7 @@ $("v-home").onclick=ev=>{
 // ---------- lingua ----------
 if(lang==="en"){
   const EN={"Data allenamento":"Workout date","Riscaldamento":"Warm-up","Note della seduta":"Session notes","A fine allenamento: qualche minuto di stretching.":"After your workout: a few minutes of stretching.",
-  "Progressi":"Progress","Scheda":"Plan","Atleti":"Athletes","Le modifiche si salvano da sole. Lo storico resta.":"Changes are saved automatically. History is kept.","I dati stanno solo su questo telefono. Esporta un backup ogni tanto.":"Your data stays on this phone only. Export a backup now and then.",
+  "Progressi":"Progress","Scheda":"Plan","Atleti":"Athletes","Le modifiche si salvano da sole, o con il tasto Salva. Lo storico resta.":"Changes are saved automatically, or with the Save button. History is kept.","I dati stanno solo su questo telefono. Esporta un backup ogni tanto.":"Your data stays on this phone only. Export a backup now and then.",
   "Esporta":"Export","Importa":"Import","Avvia":"Start","Azzera":"Reset","Allena":"Train","Storico":"History"};
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   while(w.nextNode()){const n=w.currentNode,k=n.textContent.trim();if(EN[k]&&n.parentNode.tagName!=="SCRIPT")n.textContent=n.textContent.replace(k,EN[k])}
