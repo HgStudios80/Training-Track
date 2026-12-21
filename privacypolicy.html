@@ -1,8 +1,118 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy · Training Tracker</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px;background:#0d0d0f;color:#f2f2f4}</style></head><body>
-<h1>Privacy</h1>
-<p>Training Tracker legge da Health Connect solo passi, distanza, calorie attive, frequenza cardiaca e allenamenti, e solo quando premi "Leggi dall'orologio". I dati restano sul tuo telefono: l'app non ha server e non li invia a nessuno.</p>
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy · Training Tracker</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:680px;margin:0 auto;padding:16px;background:#0d0d0f;color:#f2f2f4}h1{font-size:24px}h2{font-size:18px;margin-top:24px}a{color:#7fb0ff}small,.mut{color:#9b9ba6}li{margin:4px 0}hr{border:0;border-top:1px solid #303038;margin:32px 0}</style></head><body>
+
+<p><a href="#en">English version below</a></p>
+<h1>Informativa privacy</h1>
+<p class="mut">Ultimo aggiornamento: 21 dicembre 2026</p>
+
+<h2>In breve</h2>
+<p>Training Tracker funziona interamente sul tuo dispositivo. Non ha account, server, pubblicità, statistiche d'uso né librerie di terze parti che raccolgono dati. Gli sviluppatori non ricevono e non possono vedere nessuno dei tuoi dati.</p>
+
+<h2>Quali dati tratta l'app</h2>
+<ul>
+<li><b>Allenamenti</b>: data, giorno della scheda, esercizi, pesi, ripetizioni, note, riscaldamento.</li>
+<li><b>Dati di attività</b>: frequenza cardiaca media e massima, calorie, passi, distanza. La frequenza cardiaca è un dato relativo alla salute (art. 9 GDPR).</li>
+<li><b>Scheda e impostazioni</b>: esercizi, obiettivi, lingua, colore, tipo di timer.</li>
+<li><b>Atleti</b>: allenamenti di altre persone che importi tu da un loro file di backup.</li>
+</ul>
+
+<h2>Da dove arrivano</h2>
+<ul>
+<li>Da quello che inserisci tu.</li>
+<li><b>Health Connect</b> (solo app Android): l'app legge <b>solo</b> passi, distanza, calorie attive, frequenza cardiaca e allenamenti, <b>solo</b> per la data che hai scelto e <b>solo</b> quando premi "Leggi dall'orologio". Non scrive nulla in Health Connect e non chiede altri tipi di dati. Puoi revocare i permessi in qualsiasi momento dalle impostazioni di Health Connect.</li>
+<li><b>Sensore cardiaco Bluetooth</b> (versione web, Chrome per Android): solo se premi "FC live" e scegli tu il dispositivo.</li>
+</ul>
+
+<h2>Dove restano e per quanto</h2>
+<ul>
+<li>Nella memoria locale dell'app sul tuo dispositivo, finché non li elimini.</li>
+<li>Nell'app Android il backup automatico sul cloud di Google è disattivato per questi dati; resta possibile il trasferimento diretto da un telefono all'altro.</li>
+<li>I file di backup (JSON) e CSV vengono creati solo quando premi Esporta o CSV, e li mandi tu dove vuoi: da quel momento la loro custodia è sotto il tuo controllo. Nell'app Android la copia temporanea viene cancellata dalla cache al riavvio successivo.</li>
+</ul>
+
+<h2>Uso dei dati di Health Connect</h2>
+<p>I dati letti da Health Connect servono solo a compilare la card Attività e a mostrare storico e grafici nell'app. Non vengono trasferiti, venduti, usati per pubblicità, profilazione o per qualunque altro scopo.</p>
+
+<h2>Dati di altre persone (sezione Atleti)</h2>
+<p>Se importi gli allenamenti di un'altra persona (per esempio come personal trainer) sei tu a decidere di trattare quei dati, che possono contenere informazioni sulla salute: ti serve il suo <b>consenso esplicito</b>, e dovrebbe essere lei a mandarti il file. I dati restano solo sul tuo dispositivo, separati dai tuoi, e puoi eliminarli in qualsiasi momento. Se lo fai per lavoro, valgono per te gli obblighi del GDPR come titolare del trattamento.</p>
+
+<h2>Versione web</h2>
+<p>La versione web è ospitata su GitHub Pages. Come ogni sito, il server di GitHub può registrare dati tecnici della richiesta (per esempio l'indirizzo IP) secondo l'<a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer">informativa di GitHub</a>. L'app non invia a GitHub né ad altri nessun dato che inserisci. Usa solo la memoria locale del browser, che serve a far funzionare l'app e non a tracciarti.</p>
+
+<h2>I tuoi diritti</h2>
+<ul>
+<li><b>Accesso e rettifica</b>: vedi e modifichi tutto dall'app.</li>
+<li><b>Portabilità</b>: Scheda → Backup → Esporta (JSON) o CSV.</li>
+<li><b>Cancellazione</b>: elimina singoli allenamenti dallo Storico, i dati di un atleta dalla sua pagina, oppure tutto da Impostazioni → Elimina tutti i dati. Disinstallare l'app o cancellare i dati del browser elimina comunque tutto.</li>
+<li><b>Revoca</b>: togli i permessi a Health Connect o al Bluetooth dalle impostazioni del telefono.</li>
+<li>Puoi proporre reclamo all'autorità di controllo del tuo Paese (in Italia il Garante per la protezione dei dati personali).</li>
+</ul>
+
+<h2>Sicurezza</h2>
+<p>L'app non si collega a domini esterni (lo impone una Content Security Policy), chiede solo i permessi necessari e controlla i file importati. Per segnalare una vulnerabilità usa la sezione <a href="https://github.com/HgStudios80/Training-Track/security" rel="noopener noreferrer">Security del progetto su GitHub</a>.</p>
+
+<h2>Avvertenza</h2>
+<p>Training Tracker non è un dispositivo medico e non fornisce diagnosi o consigli medici. I valori letti dall'orologio sono stime.</p>
+
+<h2>Contatti e modifiche</h2>
+<p>Domande: <a href="https://github.com/HgStudios80/Training-Track/issues" rel="noopener noreferrer">GitHub Issues del progetto</a>. Le modifiche a questa informativa vengono pubblicate in questa pagina con una nuova data.</p>
+
 <hr>
-<h1>Privacy (English)</h1>
-<p>Training Tracker reads only steps, distance, active calories, heart rate and workouts from Health Connect, and only when you tap "Read from watch". Data stays on your phone: the app has no server and sends nothing anywhere.</p>
+<h1 id="en">Privacy policy</h1>
+<p class="mut">Last updated: 21 December 2026</p>
+
+<h2>In short</h2>
+<p>Training Tracker runs entirely on your device. It has no account, server, ads, usage analytics or third-party libraries that collect data. The developers never receive and cannot see any of your data.</p>
+
+<h2>What data the app handles</h2>
+<ul>
+<li><b>Workouts</b>: date, plan day, exercises, weights, reps, notes, warm-up.</li>
+<li><b>Activity data</b>: average and maximum heart rate, calories, steps, distance. Heart rate is health data (Art. 9 GDPR).</li>
+<li><b>Plan and settings</b>: exercises, goals, language, colour, timer type.</li>
+<li><b>Athletes</b>: other people's workouts that you import from their backup file.</li>
+</ul>
+
+<h2>Where it comes from</h2>
+<ul>
+<li>What you enter yourself.</li>
+<li><b>Health Connect</b> (Android app only): the app reads <b>only</b> steps, distance, active calories, heart rate and workouts, <b>only</b> for the date you chose and <b>only</b> when you tap "Read from watch". It writes nothing to Health Connect and requests no other data types. You can revoke access at any time in Health Connect settings.</li>
+<li><b>Bluetooth heart-rate sensor</b> (web version, Chrome for Android): only if you tap "Live HR" and pick the device yourself.</li>
+</ul>
+
+<h2>Where it is kept and for how long</h2>
+<ul>
+<li>In the app's local storage on your device, until you delete it.</li>
+<li>In the Android app, automatic backup to Google's cloud is disabled for this data; direct phone-to-phone transfer still works.</li>
+<li>Backup (JSON) and CSV files are only created when you tap Export or CSV, and you decide where to send them: from then on they are in your custody. In the Android app the temporary copy is removed from the cache on the next launch.</li>
+</ul>
+
+<h2>Use of Health Connect data</h2>
+<p>Data read from Health Connect is used only to fill in the Activity card and to show history and charts inside the app. It is never transferred, sold, or used for advertising, profiling or any other purpose.</p>
+
+<h2>Other people's data (Athletes)</h2>
+<p>If you import another person's workouts (for example as a personal trainer), you decide to process that data, which may include health information: you need their <b>explicit consent</b>, and they should send you the file themselves. The data stays only on your device, separate from yours, and you can delete it at any time. If you do this professionally, GDPR controller obligations apply to you.</p>
+
+<h2>Web version</h2>
+<p>The web version is hosted on GitHub Pages. Like any website, GitHub's servers may log technical request data (such as your IP address) under <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener noreferrer">GitHub's privacy statement</a>. The app sends none of the data you enter to GitHub or anyone else. It only uses the browser's local storage, which is needed for the app to work and not to track you.</p>
+
+<h2>Your rights</h2>
+<ul>
+<li><b>Access and rectification</b>: view and edit everything in the app.</li>
+<li><b>Portability</b>: Plan → Backup → Export (JSON) or CSV.</li>
+<li><b>Erasure</b>: delete single workouts from History, an athlete's data from their page, or everything from Settings → Delete all data. Uninstalling the app or clearing browser data also deletes everything.</li>
+<li><b>Withdrawal</b>: revoke Health Connect or Bluetooth access in your phone settings.</li>
+<li>You can lodge a complaint with your country's data protection authority.</li>
+</ul>
+
+<h2>Security</h2>
+<p>The app does not connect to external domains (enforced by a Content Security Policy), requests only the permissions it needs and validates imported files. To report a vulnerability, use the project's <a href="https://github.com/HgStudios80/Training-Track/security" rel="noopener noreferrer">GitHub Security page</a>.</p>
+
+<h2>Disclaimer</h2>
+<p>Training Tracker is not a medical device and does not provide diagnosis or medical advice. Values read from your watch are estimates.</p>
+
+<h2>Contact and changes</h2>
+<p>Questions: the project's <a href="https://github.com/HgStudios80/Training-Track/issues" rel="noopener noreferrer">GitHub Issues</a>. Changes to this policy are published on this page with a new date.</p>
 </body></html>

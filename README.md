@@ -30,8 +30,12 @@ Serve un indirizzo https, per esempio GitHub Pages (Settings → Pages → branc
 - **Android (Chrome):** menu ⋮ → *Aggiungi a schermata Home*
 - **iPhone (Safari):** Condividi → *Aggiungi alla schermata Home*
 
-## Dati
-Restano in `localStorage`, solo sul dispositivo. Cancellando i dati del browser si perdono: fai un backup ogni tanto.
+## Dati e privacy
+Restano in `localStorage`, solo sul dispositivo: niente account, server, pubblicità o statistiche d'uso. Cancellando i dati del browser si perdono: fai un backup ogni tanto. Da *Impostazioni → Elimina tutti i dati* cancelli tutto in un colpo.
+- [Informativa privacy](privacypolicy.html) · [Conformità GDPR, Data Act, CRA](docs/COMPLIANCE.md) · [Segnalare una vulnerabilità](SECURITY.md)
+- L'app Android legge da Health Connect solo 5 tipi di dati (passi, distanza, calorie attive, frequenza cardiaca, allenamenti), non scrive nulla e non fa backup sul cloud.
+- Nella sezione Atleti importa i dati di un'altra persona solo con il suo consenso esplicito.
+- Non è un dispositivo medico.
 
 ## Limiti
 I dati dell'orologio si inseriscono a mano: una web app non può leggerli dalle app dell'orologio. Se l'orologio trasmette la frequenza cardiaca via Bluetooth in modo standard, su Chrome per Android puoi usare *FC live*. 

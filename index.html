@@ -2,6 +2,9 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<!-- Sicurezza: nessuna risorsa o connessione verso domini esterni, niente plugin, niente form verso altri siti -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Training Tracker</title>
 <link rel="icon" href="icon-192.png">
@@ -103,8 +106,8 @@ body.notimer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 </style>
 <script>
 const SKEY="training-tracker-settings",ACCENTS={blue:["#1f6feb","Blu","Blue"],green:["#1a7f37","Verde","Green"],purple:["#8250df","Viola","Purple"],orange:["#c2570c","Arancione","Orange"],red:["#d1242f","Rosso","Red"],pink:["#bf3989","Rosa","Pink"],teal:["#0f7b8a","Turchese","Teal"]};
-let cfg={color:"blue",timer:"up"};
-try{const o=JSON.parse(localStorage.getItem(SKEY));if(o){if(ACCENTS[o.color])cfg.color=o.color;if(o.timer==="down")cfg.timer="down"}}catch(e){}
+let cfg={color:"blue",timer:"up",hcOk:false,cOk:false};
+try{const o=JSON.parse(localStorage.getItem(SKEY));if(o){if(ACCENTS[o.color])cfg.color=o.color;if(o.timer==="down")cfg.timer="down";cfg.hcOk=o.hcOk===true;cfg.cOk=o.cOk===true}}catch(e){}
 document.documentElement.style.setProperty("--red",ACCENTS[cfg.color][0]);
 </script>
 </head>
@@ -157,6 +160,7 @@ const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return Number.i
 function numStr(v){const n=num(v);return n==null?"":String(n).slice(0,8)}
 const ACT=["hrAvg","hrMax","kcal","steps","km"],GOAL=["kcal","steps","km"];
 const pick=(o,ks)=>Object.fromEntries(ks.map(k=>[k,numStr(o&&o[k])]));
+const MAXF=20*1024*1024; // limite ai file importati (20 MB)
 
 // ---------- scheda iniziale ----------
 function defaults(){ // scheda di esempio, modificabile dall'app
@@ -261,6 +265,10 @@ const hm=x=>new Date(x).toLocaleTimeString(lang==="en"?"en-GB":"it-IT",{hour:"2-
 async function watchRead(){
   const btn=$("watch");btn.disabled=true;
   try{
+    if(!cfg.hcOk){ // informativa prima della prima richiesta di accesso ai dati sanitari
+      if(!confirm(L("L'app leggerà da Health Connect solo passi, distanza, calorie attive, frequenza cardiaca e allenamenti della data scelta, e solo quando premi questo tasto. I dati restano su questo telefono e non vengono inviati a nessuno. Continuare?","The app will read from Health Connect only steps, distance, active calories, heart rate and workouts for the chosen date, and only when you tap this button. The data stays on this phone and is never sent anywhere. Continue?")))return;
+      cfg.hcOk=true;saveCfg();
+    }
     const av=await H("isAvailable",{});
     if(!av.available)return alert(L("Health Connect non è disponibile: installalo dal Play Store e riprova.","Health Connect is not available: install it from the Play Store and try again."));
     const st=await H("requestAuthorization",{read:["steps","distance","calories","heartRate","workouts"],write:[]});
@@ -467,7 +475,7 @@ async function give(name,text,type){
 }
 $("exp").onclick=()=>give("training-backup-"+today()+".json",JSON.stringify(db,null,1),"application/json");
 $("csv").onclick=()=>{
-  const c=v=>{let s=String(v??"");if(/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const c=v=>{let s=String(v??"");if(/^[=+\-@\t\r]/.test(s))s="'"+s;/* blocca le formule (CSV injection) */return'"'+s.replace(/"/g,'""')+'"'};
   const out=[L(["data","giorno","esercizio","serie","kg (o sx)","kg dx","ripetizioni o secondi","fc media","fc max","kcal","passi","km"],["date","day","exercise","set","kg (or left)","kg right","reps or seconds","hr avg","hr max","kcal","steps","km"])];
   for(const s of sorted().reverse()){
     for(const x of Object.values(s.ex))x.sets.forEach((r,i)=>{if(filled(r))out.push([s.date,s.dayName,x.name,i+1,r.a,r.b,r.r,"","","","",""])});
@@ -478,6 +486,7 @@ $("csv").onclick=()=>{
 $("imp").onclick=()=>$("file").click();
 $("file").onchange=async()=>{
   const f=$("file").files[0];$("file").value="";if(!f)return;
+  if(f.size>MAXF)return alert(L("File troppo grande.","File too large."));
   try{const d=clean(JSON.parse(await f.text()));
     if(!confirm(L("Sostituire scheda e storico con il backup?","Replace plan and history with the backup?")))return;
     db=d;broken=false;save();dayId=db.days[0].id;setRest(db.rest);renderPlan();alert(L("Backup importato.","Backup imported."));
@@ -521,7 +530,7 @@ function renderClients(){
     body=c.data.days.map(d=>`<div class="card"><h3>${esc(d.name)}</h3>${d.ex.map(e=>`<div class="rec"><span>${esc(e.name)}</span><span class="mut">${e.sets}×${esc(e.reps)}${e.side?" "+L("a lato","per side"):""} · ${e.rest}s</span></div>`).join("")||`<p class="mut">–</p>`}</div>`).join("");
   }
   $("v-clients").innerHTML=`<div class="row chead"><button class="fix" data-cback="1">← ${L("Atleti","Athletes")}</button><details class="menu fix"><summary aria-label="${L("Altre azioni","More actions")}">⋯</summary><div class="menubox"><button data-cupd="${c.id}">${L("Aggiorna con nuovo file","Update from new file")}</button><button data-cdel="${c.id}">${L("Elimina questi dati","Delete this data")}</button></div></details></div>
-  <div class="ahead"><span class="av">${esc(ini(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="mut">${L("Sola lettura · importato il ","Read-only · imported on ")}${dit(c.at)} · ${kb(c)} KB</p></div></div>
+  <div class="ahead"><span class="av">${esc(ini(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="mut">${L("Sola lettura · importato il ","Read-only · imported on ")}${esc(dit(c.at))} · ${kb(c)} KB</p></div></div>
   <div class="stats"><div class="card"><b>${list.filter(s=>s.date.startsWith(month)).length}</b><span class="mut">${L("questo mese","this month")}</span></div><div class="card"><b>${list.length}</b><span class="mut">${L("in totale","in total")}</span></div><div class="card"><b>${list[0]?dit(list[0].date).slice(0,5):"–"}</b><span class="mut">${L("ultimo","last")}</span></div></div>
   <div class="filt" role="group" aria-label="${L("Giorno di allenamento","Workout day")}"><button data-cd="all" aria-pressed="${cDay==="all"}">${L("Tutti","All")}</button>${c.data.days.map(d=>`<button data-cd="${d.id}" aria-pressed="${cDay===d.id}">${esc(d.name)}</button>`).join("")}</div>
   <div class="tabs" role="tablist">${cTabs().map(([k,t])=>`<button role="tab" data-ct="${k}" aria-selected="${cTab===k}">${t}</button>`).join("")}</div>`+body;
@@ -533,7 +542,12 @@ function renderClientList(){
 }
 $("v-clients").onclick=ev=>{
   const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.cimp){cTarget=null;$("cfile").click();return}
+  if(d.cimp){
+    if(!cfg.cOk){ // dati sanitari di terzi: serve il consenso esplicito della persona (GDPR art. 9)
+      if(!confirm(L("Stai per importare gli allenamenti di un'altra persona, che possono contenere dati sulla salute (es. frequenza cardiaca). Fallo solo se quella persona ti ha dato il suo consenso esplicito e ti ha mandato lei il file. I dati restano solo su questo telefono e puoi eliminarli quando vuoi. Hai il suo consenso?","You are about to import another person's workouts, which may include health data (e.g. heart rate). Only do this if that person has given you their explicit consent and sent you the file themselves. The data stays on this phone only and you can delete it at any time. Do you have their consent?")))return;
+      cfg.cOk=true;saveCfg();
+    }
+    cTarget=null;$("cfile").click();return}
   if(d.cupd){cTarget=d.cupd;$("cfile").click();return}
   if(d.copen){cOpen=d.copen;cDay="all";cEx="";cTab="sum";renderClients();scrollTo(0,0);return}
   if(d.cback){cOpen=null;renderClients();scrollTo(0,0);return}
@@ -547,6 +561,7 @@ $("v-clients").onclick=ev=>{
 $("v-clients").onchange=ev=>{if("cex"in ev.target.dataset){cEx=ev.target.value;renderClients()}};
 $("cfile").onchange=async()=>{
   const f=$("cfile").files[0];$("cfile").value="";if(!f)return;
+  if(f.size>MAXF)return alert(L("File troppo grande.","File too large."));
   let data;try{data=clean(JSON.parse(await f.text()))}catch(e){return alert(L("File non valido.","Invalid file."))}
   const old=clients,t=cTarget;cTarget=null;
   let c=t&&clients.find(x=>x.id===t);
@@ -633,9 +648,30 @@ function renderSettings(){
   <div class="card"><h3>${L("Colore dell'app","App color")}</h3><div class="swatches" role="group" aria-label="${L("Colore dell'app","App color")}">${Object.entries(ACCENTS).map(([k,[c,it,en]])=>`<button class="sw" data-set="color" data-val="${k}" aria-pressed="${cfg.color===k}" aria-label="${L(it,en)}" style="background:${c}"></button>`).join("")}</div></div>
   <div class="card"><h3>${L("Pausa tra le serie","Rest between sets")}</h3>${seg("timer",[["up",L("Cronometro","Stopwatch")],["down","Timer"]],cfg.timer)}
   <p class="mut">${cfg.timer==="down"?L("Timer: conta alla rovescia dal tempo scelto e ti avvisa a zero.","Timer: counts down from the chosen time and alerts you at zero."):L("Cronometro: conta in avanti e ti avvisa al tempo scelto.","Stopwatch: counts up and alerts you at the chosen time.")}</p></div>
+  <div class="card"><h3>${L("Privacy e dati","Privacy and data")}</h3><p class="mut">${L("Tutti i dati restano su questo dispositivo: niente account, server, pubblicità o statistiche d'uso. Non è un dispositivo medico.","All data stays on this device: no account, server, ads or usage analytics. This is not a medical device.")}</p>
+  <div class="row" style="flex-wrap:wrap"><a href="privacypolicy.html" data-pp="1" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${L("Informativa privacy","Privacy policy")}</a></div>
+  <button data-wipe="1" style="width:100%;margin-top:12px">${L("Elimina tutti i dati","Delete all data")}</button></div>
   <div class="card"><h3>${L("Versione","Version")}</h3><p class="mut">Training Tracker ${APP_VERSION}</p></div>`;
 }
+// cancella i file esportati rimasti nella cache dell'app Android
+async function cleanExports(){
+  const c=nat();if(!c)return;
+  try{const r=await c.nativePromise("Filesystem","readdir",{path:"",directory:"CACHE"});
+    for(const f of r.files||[]){const n=typeof f==="string"?f:f.name;if(/^training-/.test(n||""))await c.nativePromise("Filesystem","deleteFile",{path:n,directory:"CACHE"}).catch(()=>{})}}catch(e){}
+}
+async function wipeAll(){ // diritto alla cancellazione: elimina tutto ciò che l'app ha salvato
+  if(!confirm(L("Eliminare TUTTI i dati dell'app (allenamenti, scheda, atleti importati, impostazioni)? Non si può annullare: esporta prima un backup se ti serve.","Delete ALL app data (workouts, plan, imported athletes, settings)? This cannot be undone: export a backup first if you need it.")))return;
+  if(!confirm(L("Confermi l'eliminazione definitiva?","Confirm permanent deletion?")))return;
+  broken=true; // blocca ogni salvataggio successivo
+  try{for(const k of[KEY,CKEY,SKEY,LKEY])localStorage.removeItem(k);sessionStorage.clear()}catch(e){}
+  try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+  try{if(navigator.serviceWorker)for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch(e){}
+  await cleanExports();
+  alert(L("Dati eliminati.","Data deleted."));location.reload();
+}
 $("v-settings").onclick=ev=>{
+  if(ev.target.closest("[data-wipe]"))return wipeAll();
+  if(ev.target.closest("[data-pp]")&&nat()){ev.preventDefault();H("showPrivacyPolicy",{}).catch(()=>{});return} // app Android: schermata nativa
   const b=ev.target.closest("[data-set]");if(!b)return;const k=b.dataset.set,v=b.dataset.val;
   if(k==="lang"){if(v===lang)return;try{localStorage.setItem(LKEY,v);sessionStorage.setItem("reopen","settings");location.reload()}catch(e){alert(L("Impossibile salvare la lingua.","Cannot save the language."))}return}
   if(k==="color"&&ACCENTS[v]){cfg.color=v;document.documentElement.style.setProperty("--red",ACCENTS[v][0])}
@@ -656,6 +692,7 @@ setRest(db.rest);show("home");tick();
 if(sessionStorage.getItem("reopen")==="settings"){sessionStorage.removeItem("reopen");show("settings")}
 if(broken)alert(L("I dati salvati non sono leggibili: non verranno sovrascritti. Importa un backup.","Saved data cannot be read and will not be overwritten. Import a backup."));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+cleanExports();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
