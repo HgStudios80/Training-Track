@@ -6,7 +6,7 @@ Valutazione aggiornata al 21 dicembre 2026. Non è una consulenza legale: se l'a
 - Tutti i dati restano sul dispositivo dell'utente (`localStorage`). Nessun server, account, analytics, pubblicità o SDK di terze parti.
 - Gli sviluppatori non ricevono né possono vedere alcun dato.
 - Dati sanitari trattati: frequenza cardiaca (art. 9 GDPR), più calorie, passi, distanza e allenamenti.
-- App Android: lettura da Health Connect su richiesta dell'utente; versione web: sensore cardiaco Bluetooth opzionale.
+- App Android: lettura da Health Connect su richiesta dell'utente; app Android e versione web: sensore cardio Bluetooth opzionale (FC live), con stima di zone e kcal da età, peso e sesso facoltativi inseriti dall'utente.
 - Sezione Atleti: importazione dei dati di un'altra persona da un suo file.
 
 ## Norme considerate
@@ -23,7 +23,7 @@ Valutazione aggiornata al 21 dicembre 2026. Non è una consulenza legale: se l'a
 
 ## Misure tecniche
 - Content Security Policy: nessuna connessione o risorsa da domini esterni.
-- Android: 44 permessi Health Connect non usati rimossi dal manifest (controllo automatico in CI), backup cloud disattivato, FileProvider limitato alla cache, debug WebView disattivato, file esportati cancellati al riavvio.
+- Android: 44 permessi Health Connect non usati rimossi dal manifest (controllo automatico in CI), Bluetooth dichiarato `neverForLocation` e posizione limitata ad Android ≤ 11 dove il sistema la impone (controllo in CI), informativa prima del primo collegamento al sensore, backup cloud disattivato, FileProvider limitato alla cache, debug WebView disattivato, file esportati cancellati al riavvio.
 - Validazione e limite di 20 MB sui file importati; protezione da CSV injection; escaping HTML dei dati mostrati.
 - CI con permessi minimi: solo il job di rilascio può scrivere nel repo.
 

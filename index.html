@@ -102,12 +102,15 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 #cog{font-size:22px;padding:0 12px}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--field);border:1px solid var(--line);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}#toast.show{opacity:1}.hello::first-letter{text-transform:uppercase}
 body.notimer #go,body.notimer #rst,body.notimer #clock,body.notimer #pre{display:none}
+#hrbar{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:4px}#hrbpm{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#hrinfo{flex:1 0 100%;text-align:center}
 body.notimer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 </style>
 <script>
 const SKEY="training-tracker-settings",ACCENTS={blue:["#1f6feb","Blu","Blue"],green:["#1a7f37","Verde","Green"],purple:["#8250df","Viola","Purple"],orange:["#c2570c","Arancione","Orange"],red:["#d1242f","Rosso","Red"],pink:["#bf3989","Rosa","Pink"],teal:["#0f7b8a","Turchese","Teal"]};
 let cfg={color:"blue",timer:"up",hcOk:false,cOk:false};
-try{const o=JSON.parse(localStorage.getItem(SKEY));if(o){if(ACCENTS[o.color])cfg.color=o.color;if(o.timer==="down")cfg.timer="down";cfg.hcOk=o.hcOk===true;cfg.cOk=o.cOk===true}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(SKEY));if(o){if(ACCENTS[o.color])cfg.color=o.color;if(o.timer==="down")cfg.timer="down";cfg.hcOk=o.hcOk===true;cfg.cOk=o.cOk===true;cfg.hrOk=o.hrOk===true;
+  const n=(v,a,b)=>{v=Math.round(Number(v));return v>=a&&v<=b?v:0};cfg.age=n(o.age,10,100);cfg.kg=n(o.kg,30,250);cfg.hrmax=n(o.hrmax,100,230);if(o.sex==="m"||o.sex==="f")cfg.sex=o.sex;
+  if(o.hrDev&&typeof o.hrDev.id==="string")cfg.hrDev={id:o.hrDev.id.slice(0,64),name:String(o.hrDev.name||"").slice(0,40)}}}catch(e){}
 document.documentElement.style.setProperty("--red",ACCENTS[cfg.color][0]);
 </script>
 </head>
@@ -141,6 +144,7 @@ document.documentElement.style.setProperty("--red",ACCENTS[cfg.color][0]);
 </section>
 </main>
 <div id="bar"><div>
+  <div id="hrbar" hidden aria-live="off"><span id="hrbpm">--</span><span class="mut">bpm ♥</span><span id="hrinfo" class="mut"></span></div>
   <div class="row" style="flex-wrap:wrap"><button id="go" class="red">Avvia</button><div id="clock" role="timer">0:00</div><button id="rst">Azzera</button></div>
   <div class="row pre" id="pre"></div>
   <nav id="nav" style="grid-template-columns:1fr 1fr 1fr"><button data-v="home" aria-current="page">Home</button><button data-v="plan">Scheda</button><button data-v="clients" id="navc">Atleti</button></nav>
@@ -238,8 +242,8 @@ function actDone(){
 function renderActivity(){
   const s=find(),a=s&&s.act||{},g=day().goal||{},l=ACTL();
   $("act").innerHTML=`<div class="card"><h3>${L("Attività","Activity")}</h3><div class="acts">${ACT.map(k=>`<label class="mut">${l[k]}${num(g[k])?" · "+L("obiettivo","goal")+" "+g[k]:""}<input inputmode="decimal" data-a="${k}" value="${esc(a[k]||"")}" placeholder="–"></label>`).join("")}</div>
-  ${nat()?`<button id="watch" style="width:100%;margin-top:10px">${L("Leggi dall'orologio","Read from watch")}</button><div id="wlist"></div>`:""}<button id="savesession" class="red" style="width:100%;margin-top:10px">${L("Salva allenamento","Save workout")}</button><div class="row" style="margin-top:10px"><button id="savegoal">${L("Imposta come obiettivo","Set as goal")}</button>${navigator.bluetooth?`<button id="hrlive">${hr.dev?L("Ferma e salva FC","Stop and save HR"):L("FC live (Bluetooth)","Live HR (Bluetooth)")}</button>`:""}</div><p class="mut" id="hrnow"></p></div>`;
-  actDone();
+  ${nat()?`<button id="watch" style="width:100%;margin-top:10px">${L("Leggi dall'orologio","Read from watch")}</button><div id="wlist"></div>`:""}<button id="savesession" class="red" style="width:100%;margin-top:10px">${L("Salva allenamento","Save workout")}</button><div class="row" style="margin-top:10px"><button id="savegoal">${L("Imposta come obiettivo","Set as goal")}</button>${hrAvail()?`<button id="hrlive"></button>`:""}</div><p class="mut" id="hrnow"></p>${hrAvail()&&!hr.on&&!(cfg.age&&cfg.kg&&cfg.sex)?`<p class="mut">${L("Per zone e kcal stimate inserisci età, peso e sesso in Impostazioni.","For zones and estimated kcal, enter age, weight and sex in Settings.")}</p>`:""}</div>`;
+  actDone();hrUI();
 }
 $("act").oninput=ev=>{const k=ev.target.dataset.a;if(!k)return;const s=session();s.act=s.act||{};s.act[k]=numStr(ev.target.value);save();actDone()};
 $("act").onclick=ev=>{
@@ -294,27 +298,113 @@ async function watchApply(wk){
       hrAvg:hr.length?Math.round(hr.reduce((x,y)=>x+y,0)/hr.length):0,hrMax:hr.length?Math.max(...hr):0};
     if(!ACT.some(k=>v[k]>0))return alert(L("Nessun dato trovato. L'orologio è sincronizzato con Health Connect?","No data found. Is your watch synced with Health Connect?"));
     const s=session();s.act=s.act||{};for(const k of ACT)if(v[k]>0)s.act[k]=numStr(v[k]);
+    if(v.kcal>0&&hr.sid===s.id)hr.kOwn=false; // le kcal dell'orologio hanno la precedenza sulla stima
     save();renderActivity();
   }catch(e){alert(L("Impossibile leggere i dati dell'orologio.","Could not read the watch data.")+" "+(e&&e.message||""))}
 }
-let hr={dev:null,vals:[],sid:null,busy:false};
-async function hrToggle(){
-  const btn=$("hrlive");
-  if(hr.dev){
-    try{hr.dev.gatt.disconnect()}catch(e){}
-    if(hr.vals.length){const s=db.sessions.find(x=>x.id===hr.sid);if(s){s.act=s.act||{};s.act.hrAvg=String(Math.round(hr.vals.reduce((x,y)=>x+y,0)/hr.vals.length));s.act.hrMax=String(Math.max(...hr.vals));save()}}
-    hr={dev:null,vals:[],sid:null,busy:false};renderActivity();return;
-  }
-  if(hr.busy)return;hr.busy=true;
-  try{
-    const d=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}]});
-    const ch=await(await(await d.gatt.connect()).getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
-    await ch.startNotifications();
-    ch.addEventListener("characteristicvaluechanged",e=>{const v=e.target.value,b=(v.getUint8(0)&1)?v.getUint16(1,true):v.getUint8(1);if(b>0)hr.vals.push(b);$("hrnow").textContent="♥ "+b+" bpm"});
-    hr.dev=d;hr.sid=session().id;btn.textContent=L("Ferma e salva FC","Stop and save HR");
-  }catch(e){if(e.name!=="NotFoundError")alert(L("Orologio non compatibile: inserisci i valori a mano.","Watch not compatible: enter values manually."))}
-  hr.busy=false;
+// ---------- sensore cardio Bluetooth (FC live) ----------
+// Protocollo standard "Heart Rate" (0x180D): fasce Polar, Garmin HRM, Wahoo, Coospo e orologi che trasmettono il battito.
+// App Android: plugin nativo BluetoothLe (la WebView non ha Web Bluetooth). Versione web: Web Bluetooth (Chrome).
+const HRS="0000180d-0000-1000-8000-00805f9b34fb",HRC="00002a37-0000-1000-8000-00805f9b34fb";
+const hrAvail=()=>!!(nat()||navigator.bluetooth);
+const BL=(m,o)=>nat().nativePromise("BluetoothLe",m,o||{});
+const ZC=["#9b9ba6","#1f6feb","#3fbf72","#e3a008","#e5484d"];
+const hrNew=()=>({on:false,busy:false,stop:false,id:null,name:"",dev:null,ch:null,subs:[],sid:null,n:0,sum:0,max:0,bpm:0,t:0,kcal:0,kOwn:false,zt:[0,0,0,0,0],tries:0,st:"",flushT:0,retry:null});
+let hr=hrNew();
+const hrMaxCfg=()=>cfg.hrmax||(cfg.age?Math.round(208-.7*cfg.age):0); // Tanaka 2001
+const zoneOf=b=>{const m=hrMaxCfg();if(!m||!b)return-1;const p=b/m;return p<.6?0:p<.7?1:p<.8?2:p<.9?3:4};
+function kcalMin(b){ // Keytel et al. 2005: stima dalla FC con peso, età e sesso (valore indicativo)
+  if(!cfg.age||!cfg.kg||!cfg.sex)return 0;
+  const k=cfg.sex==="f"?-20.4022+.4472*b-.1263*cfg.kg+.074*cfg.age:-55.0969+.6309*b+.1988*cfg.kg+.2017*cfg.age;
+  return Math.max(0,k/4.184);
 }
+function hrParse(dv){ // caratteristica 0x2A37: byte di flag, poi bpm a 8 o 16 bit
+  if(!dv||dv.byteLength<2)return 0;const f=dv.getUint8(0);
+  if((f&6)===4)return 0; // il sensore dice che non tocca la pelle
+  return f&1?(dv.byteLength>=3?dv.getUint16(1,true):0):dv.getUint8(1);
+}
+const hexDV=h=>{h=String(h||"").replace(/[^0-9a-f]/gi,"");const b=new Uint8Array(h.length>>1);for(let i=0;i<b.length;i++)b[i]=parseInt(h.substr(i*2,2),16);return new DataView(b.buffer)};
+function hrBeat(b){
+  if(!hr.on||!(b>=25&&b<=250))return;
+  const now=Date.now(),dt=hr.t?Math.min(5,(now-hr.t)/1000):1;hr.t=now;
+  hr.bpm=b;hr.n++;hr.sum+=b;if(b>hr.max)hr.max=b;hr.kcal+=kcalMin(b)*dt/60;
+  const z=zoneOf(b);if(z>=0)hr.zt[z]+=dt;
+  hr.st="";hrUI();if(now-hr.flushT>15000)hrFlush();
+}
+function hrFlush(){ // scrive media, massimo e kcal stimate nell'allenamento (ogni 15 s e alla fine)
+  hr.flushT=Date.now();const s=db.sessions.find(x=>x.id===hr.sid);if(!s||!hr.n)return;
+  s.act=s.act||{};const v={hrAvg:Math.round(hr.sum/hr.n),hrMax:hr.max};if(hr.kOwn&&hr.kcal>=1)v.kcal=Math.round(hr.kcal);
+  for(const[k,x]of Object.entries(v)){s.act[k]=numStr(x);const i=document.querySelector(`#act [data-a="${k}"]`);if(i&&find()===s&&document.activeElement!==i)i.value=s.act[k]}
+  save();actDone();
+}
+function hrUI(){
+  $("hrbar").hidden=!hr.on;
+  const btn=$("hrlive");if(btn){btn.textContent=hr.on?L("Scollega sensore e salva","Disconnect sensor and save"):L("Collega sensore cardio","Connect heart-rate sensor");btn.disabled=hr.busy}
+  const p=$("hrnow");if(p)p.textContent=hr.on?(hr.name||L("Sensore","Sensor"))+" · "+(hr.st||L("collegato","connected")):hr.busy?L("Collegamento…","Connecting…"):"";
+  if(!hr.on)return;
+  const fresh=hr.bpm&&Date.now()-hr.t<8000,z=fresh?zoneOf(hr.bpm):-1;
+  $("hrbpm").textContent=fresh?hr.bpm:"--";$("hrbpm").style.color=z>=0?ZC[z]:"";
+  $("hrinfo").textContent=[hr.st||(z>=0?L("Zona ","Zone ")+(z+1):""),hr.n?L("media ","avg ")+Math.round(hr.sum/hr.n)+" · max "+hr.max:"",hr.kcal>=1?Math.round(hr.kcal)+" kcal":""].filter(Boolean).join(" · ");
+}
+async function hrNatOff(){for(const s of hr.subs)try{s.remove()}catch(e){}hr.subs=[]}
+async function hrNatConnect(id,ms=10000){ // ascoltatori prima di collegarsi, così non si perdono eventi
+  const c=nat();await hrNatOff();hr.id=id;
+  hr.subs.push(c.addListener("BluetoothLe","disconnected|"+id,()=>hrLost()));
+  hr.subs.push(c.addListener("BluetoothLe",`notification|${id}|${HRS}|${HRC}`,r=>hrBeat(hrParse(hexDV(r&&r.value)))));
+  await BL("connect",{deviceId:id,timeout:ms});
+  await BL("startNotifications",{deviceId:id,service:HRS,characteristic:HRC});
+}
+async function hrWebConnect(){
+  const ch=await(await(await hr.dev.gatt.connect()).getPrimaryService("heart_rate")).getCharacteristic("heart_rate_measurement");
+  if(hr.ch)hr.ch.removeEventListener("characteristicvaluechanged",hrWebVal);
+  hr.ch=ch;ch.addEventListener("characteristicvaluechanged",hrWebVal);await ch.startNotifications();
+}
+const hrWebVal=e=>hrBeat(hrParse(e.target.value));
+function hrLost(){ // connessione persa: riprova da solo per circa un minuto
+  if(!hr.on||hr.stop||hr.retry)return;
+  if(hr.tries>=12){hr.st=L("sensore perso","sensor lost");hrUI();return}
+  hr.st=L("riconnessione…","reconnecting…");hrUI();
+  hr.retry=setTimeout(async()=>{hr.retry=null;if(!hr.on||hr.stop)return;hr.tries++;
+    try{if(nat())await hrNatConnect(hr.id);else await hrWebConnect();hr.tries=0;hr.st="";hrUI()}catch(e){hrLost()}},Math.min(10000,2000+hr.tries*1000));
+}
+async function hrStart(){
+  if(hr.busy)return;
+  if(!cfg.hrOk){ // informativa prima del primo collegamento (dato sanitario, art. 9 GDPR)
+    if(!confirm(L("L'app riceverà la frequenza cardiaca dal sensore Bluetooth che scegli tu, solo finché resta collegato. I valori (media, massimo e kcal stimate) vengono salvati in questo allenamento, solo su questo telefono, e non vengono inviati a nessuno. Continuare?","The app will receive your heart rate from the Bluetooth sensor you choose, only while it stays connected. The values (average, maximum and estimated kcal) are saved in this workout, only on this phone, and are never sent anywhere. Continue?")))return;
+    cfg.hrOk=true;saveCfg();
+  }
+  const s=session();
+  Object.assign(hr,hrNew(),{busy:true,sid:s.id,kOwn:!num(s.act&&s.act.kcal)});hrUI();
+  try{
+    if(nat()){
+      await BL("initialize",{androidNeverForLocation:true});
+      if(!(await BL("isEnabled")).value)await BL("requestEnable");
+      await BL("setDisplayStrings",{scanning:L("Ricerca sensori…","Searching for sensors…"),cancel:L("Annulla","Cancel"),availableDevices:L("Sensori trovati","Sensors found"),noDeviceFound:L("Nessun sensore trovato","No sensor found")});
+      let d=null;
+      if(cfg.hrDev)try{await hrNatConnect(cfg.hrDev.id,5000);d=cfg.hrDev}catch(e){await hrNatOff();await BL("disconnect",{deviceId:cfg.hrDev.id}).catch(()=>{})} // l'ultimo sensore usato, se è acceso, si collega senza ricerca
+      if(!d){const r=await BL("requestDevice",{services:[HRS]});d={id:String(r.deviceId),name:String(r.name||"").slice(0,40)};await hrNatConnect(d.id);cfg.hrDev=d;saveCfg()}
+      hr.id=d.id;hr.name=d.name;
+    }else{
+      hr.dev=await navigator.bluetooth.requestDevice({filters:[{services:["heart_rate"]}]});
+      hr.dev.addEventListener("gattserverdisconnected",hrLost);hr.name=hr.dev.name||"";await hrWebConnect();
+    }
+    hr.on=true;awake();toast(L("Sensore collegato ♥","Sensor connected ♥"));
+  }catch(e){
+    const m=String(e&&(e.message||e)||"");await hrNatOff();
+    if(nat()&&hr.id)BL("disconnect",{deviceId:hr.id}).catch(()=>{});
+    if(!/cancel|NotFoundError|chooser/i.test(m+(e&&e.name)))alert(/No device/i.test(m)?L("Nessun sensore trovato. Accendilo, indossalo e attiva la trasmissione della frequenza cardiaca, poi riprova.","No sensor found. Turn it on, wear it and enable heart-rate broadcast, then try again."):/Permission/i.test(m)?L("Permesso Bluetooth negato: abilitalo dalle impostazioni dell'app.","Bluetooth permission denied: allow it in the app settings."):/requestEnable/i.test(m)?L("Attiva il Bluetooth e riprova.","Turn on Bluetooth and try again."):L("Impossibile collegare il sensore.","Could not connect the sensor.")+" "+m);
+    hr=hrNew();
+  }
+  hr.busy=false;hrUI();
+}
+async function hrStop(){
+  if(!hr.on)return;hr.stop=true;clearTimeout(hr.retry);hrFlush();
+  const r=hr;hr=hrNew();awake();hrUI();
+  try{if(nat()){for(const x of r.subs)try{x.remove()}catch(e){}await BL("disconnect",{deviceId:r.id})}else{r.dev.removeEventListener("gattserverdisconnected",hrLost);if(r.ch)r.ch.removeEventListener("characteristicvaluechanged",hrWebVal);r.dev.gatt.disconnect()}}catch(e){}
+  if(r.n){const zs=r.zt.map((t,i)=>t>=30?"Z"+(i+1)+" "+Math.round(t/60)+"'":"").filter(Boolean).join(" ");
+    toast(L("Salvato: FC ","Saved: HR ")+Math.round(r.sum/r.n)+"/"+r.max+(r.kOwn&&r.kcal>=1?" · "+Math.round(r.kcal)+" kcal":"")+(zs?" · "+zs:""))}
+}
+const hrToggle=()=>hr.on?hrStop():hrStart();
 function row(el){
   const card=el.closest("[data-ex]"),i=+el.closest(".set").dataset.i,e=day().ex.find(x=>x.id===card.dataset.ex),s=session();
   const x=s.ex[e.id]||(s.ex[e.id]={name:e.name,side:e.side,timed:e.timed,sets:[]});
@@ -344,12 +434,13 @@ function setRest(s){db.rest=s;const o=[...new Set([60,90,120,150,180,s])].sort((
 function tick(){
   const s=elapsed(),over=s>=db.rest;$("clock").textContent=fmtT(cfg.timer==="down"?Math.ceil(Math.max(0,db.rest-s)):s);$("bar").classList.toggle("over",run&&over);
   if(run&&over&&!beeped){beeped=true;beep()}
+  if(hr.on)hrUI();
 }
 function beep(){
   if(navigator.vibrate)navigator.vibrate([300,150,300]);
   if(!ac)return;for(const d of[0,.3,.6]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.18)}
 }
-async function awake(){try{if(run&&navigator.wakeLock)lock=await navigator.wakeLock.request("screen");else if(lock){await lock.release();lock=null}}catch(e){}}
+async function awake(){try{if((run||hr.on)&&navigator.wakeLock&&!lock)lock=await navigator.wakeLock.request("screen");else if(!run&&!hr.on&&lock){await lock.release();lock=null}}catch(e){}}
 function start(fresh){
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
   if(fresh){acc=0;beeped=false}t0=Date.now();run=true;$("go").textContent=L("Pausa","Pause");awake();tick();
@@ -639,7 +730,7 @@ document.documentElement.lang=lang;
 $("cog").setAttribute("aria-label",L("Impostazioni","Settings"));
 
 // ---------- impostazioni ----------
-const APP_VERSION="1.1.0";
+const APP_VERSION="1.2.0";
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(cfg))}catch(e){alert(L("Impossibile salvare le impostazioni.","Cannot save the settings."))}};
 function renderSettings(){
   const seg=(k,opts,cur)=>`<div class="filt" role="group">${opts.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${cur===v}">${t}</button>`).join("")}</div>`;
@@ -648,6 +739,11 @@ function renderSettings(){
   <div class="card"><h3>${L("Colore dell'app","App color")}</h3><div class="swatches" role="group" aria-label="${L("Colore dell'app","App color")}">${Object.entries(ACCENTS).map(([k,[c,it,en]])=>`<button class="sw" data-set="color" data-val="${k}" aria-pressed="${cfg.color===k}" aria-label="${L(it,en)}" style="background:${c}"></button>`).join("")}</div></div>
   <div class="card"><h3>${L("Pausa tra le serie","Rest between sets")}</h3>${seg("timer",[["up",L("Cronometro","Stopwatch")],["down","Timer"]],cfg.timer)}
   <p class="mut">${cfg.timer==="down"?L("Timer: conta alla rovescia dal tempo scelto e ti avvisa a zero.","Timer: counts down from the chosen time and alerts you at zero."):L("Cronometro: conta in avanti e ti avvisa al tempo scelto.","Stopwatch: counts up and alerts you at the chosen time.")}</p></div>
+  <div class="card"><h3>${L("Frequenza cardiaca e kcal","Heart rate and calories")}</h3><p class="mut">${L("Facoltativi: servono per le zone cardiache e per stimare le kcal dal sensore Bluetooth. Restano solo su questo telefono.","Optional: used for heart-rate zones and to estimate kcal from the Bluetooth sensor. They stay on this phone only.")}</p>
+  <div class="row" style="margin-top:10px"><label class="mut">${L("Età","Age")}<input data-prof="age" inputmode="numeric" value="${cfg.age||""}"></label><label class="mut">${L("Peso (kg)","Weight (kg)")}<input data-prof="kg" inputmode="numeric" value="${cfg.kg||""}"></label></div>
+  <div class="row" style="margin-top:10px"><label class="mut">${L("Sesso (per la stima kcal)","Sex (for the kcal estimate)")}<select data-prof="sex"><option value="">–</option><option value="m" ${cfg.sex==="m"?"selected":""}>${L("Uomo","Male")}</option><option value="f" ${cfg.sex==="f"?"selected":""}>${L("Donna","Female")}</option></select></label><label class="mut">${L("FC max (bpm)","Max HR (bpm)")}<input data-prof="hrmax" inputmode="numeric" value="${cfg.hrmax||""}" placeholder="${cfg.age?Math.round(208-.7*cfg.age)+" "+L("(stimata)","(estimated)"):"–"}"></label></div>
+  <p class="mut">${L("Zone: 1 sotto il 60% della FC max, 2 fino al 70%, 3 fino all'80%, 4 fino al 90%, 5 oltre. Se non la conosci, la FC max è stimata dall'età (208 − 0,7 × età). Le kcal sono una stima indicativa.","Zones: 1 below 60% of max HR, 2 up to 70%, 3 up to 80%, 4 up to 90%, 5 above. If you don't know it, max HR is estimated from age (208 − 0.7 × age). Calories are a rough estimate.")}</p>
+  ${cfg.hrDev?`<div class="row" style="margin-top:10px"><span class="mut">${L("Ultimo sensore: ","Last sensor: ")}${esc(cfg.hrDev.name||"–")}</span><button class="fix" data-forget="1">${L("Dimentica","Forget")}</button></div>`:""}</div>
   <div class="card"><h3>${L("Privacy e dati","Privacy and data")}</h3><p class="mut">${L("Tutti i dati restano su questo dispositivo: niente account, server, pubblicità o statistiche d'uso. Non è un dispositivo medico.","All data stays on this device: no account, server, ads or usage analytics. This is not a medical device.")}</p>
   <div class="row" style="flex-wrap:wrap"><a href="privacypolicy.html" data-pp="1" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${L("Informativa privacy","Privacy policy")}</a></div>
   <button data-wipe="1" style="width:100%;margin-top:12px">${L("Elimina tutti i dati","Delete all data")}</button></div>
@@ -663,13 +759,22 @@ async function wipeAll(){ // diritto alla cancellazione: elimina tutto ciò che 
   if(!confirm(L("Eliminare TUTTI i dati dell'app (allenamenti, scheda, atleti importati, impostazioni)? Non si può annullare: esporta prima un backup se ti serve.","Delete ALL app data (workouts, plan, imported athletes, settings)? This cannot be undone: export a backup first if you need it.")))return;
   if(!confirm(L("Confermi l'eliminazione definitiva?","Confirm permanent deletion?")))return;
   broken=true; // blocca ogni salvataggio successivo
+  await hrStop();
   try{for(const k of[KEY,CKEY,SKEY,LKEY])localStorage.removeItem(k);sessionStorage.clear()}catch(e){}
   try{if(window.caches)for(const k of await caches.keys())await caches.delete(k)}catch(e){}
   try{if(navigator.serviceWorker)for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch(e){}
   await cleanExports();
   alert(L("Dati eliminati.","Data deleted."));location.reload();
 }
+$("v-settings").onchange=ev=>{
+  const k=ev.target.dataset.prof;if(!k)return;const v=ev.target.value.trim();
+  const lim={age:[10,100],kg:[30,250],hrmax:[100,230]}[k];
+  if(lim){const n=Math.round(num(v)??0);if(v&&!(n>=lim[0]&&n<=lim[1]))return alert(L("Valore non valido: inserisci un numero tra ","Invalid value: enter a number between ")+lim[0]+L(" e "," and ")+lim[1]+".");cfg[k]=v?n:0}
+  else cfg.sex=v==="m"||v==="f"?v:undefined;
+  saveCfg();renderSettings();
+};
 $("v-settings").onclick=ev=>{
+  if(ev.target.closest("[data-forget]")){delete cfg.hrDev;saveCfg();return renderSettings()}
   if(ev.target.closest("[data-wipe]"))return wipeAll();
   if(ev.target.closest("[data-pp]")&&nat()){ev.preventDefault();H("showPrivacyPolicy",{}).catch(()=>{});return} // app Android: schermata nativa
   const b=ev.target.closest("[data-set]");if(!b)return;const k=b.dataset.set,v=b.dataset.val;
