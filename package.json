@@ -9,13 +9,13 @@
     "sync": "node scripts/build-web.mjs && cap sync android"
   },
   "dependencies": {
-    "@capacitor/android": "^8.7.1",
-    "@capacitor/core": "^8.7.1",
-    "@capacitor/filesystem": "^8.1.6",
-    "@capacitor/share": "^8.0.3",
-    "@capgo/capacitor-health": "^8.14.1"
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.0",
+    "@capgo/capacitor-health": "^9.0.1"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.7.1"
+    "@capacitor/cli": "^9.0.0"
   }
 }
