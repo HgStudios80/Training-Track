@@ -54,7 +54,7 @@ jobs:
       - name: Check health permissions in the final manifest
         run: |
           m=$(find android/app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml | head -n1)
-          found=$(grep -o 'android.permission.health.[A-Z_]*' "$m" | sort -u)
+          found=$(grep -o 'android.permission.health.[A-Z0-9_]*' "$m" | sort -u)
           echo "$found"
           extra=$(echo "$found" | grep -v -E 'READ_(STEPS|DISTANCE|ACTIVE_CALORIES_BURNED|HEART_RATE|EXERCISE)$' || true)
           if [ -n "$extra" ]; then echo "::error::Permessi Health Connect non necessari: $extra"; exit 1; fi

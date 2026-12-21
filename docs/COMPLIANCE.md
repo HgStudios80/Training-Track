@@ -13,7 +13,7 @@ Valutazione aggiornata al 21 dicembre 2026. Non è una consulenza legale: se l'a
 
 | Norma | Si applica? | Cosa è stato fatto |
 |---|---|---|
-| **GDPR** (Reg. UE 2016/679) | L'uso personale rientra nell'esenzione domestica e lo sviluppatore non tratta dati. Chi usa la sezione Atleti per lavoro (es. personal trainer) è titolare del trattamento. | Privacy by design e by default (art. 25): dati solo locali, minimizzazione dei permessi Health Connect da 47 a 5, nessun backup cloud. Informativa completa (art. 13) in IT/EN. Diritti: accesso, rettifica, portabilità (JSON/CSV), cancellazione singola e totale ("Elimina tutti i dati"). Avviso e richiesta di conferma del consenso esplicito (art. 9) prima di importare i dati di un'altra persona. |
+| **GDPR** (Reg. UE 2016/679) | L'uso personale rientra nell'esenzione domestica e lo sviluppatore non tratta dati. Chi usa la sezione Atleti per lavoro (es. personal trainer) è titolare del trattamento. | Privacy by design e by default (art. 25): dati solo locali, minimizzazione dei permessi Health Connect da 49 a 5, nessun backup cloud. Informativa completa (art. 13) in IT/EN. Diritti: accesso, rettifica, portabilità (JSON/CSV), cancellazione singola e totale ("Elimina tutti i dati"). Avviso e richiesta di conferma del consenso esplicito (art. 9) prima di importare i dati di un'altra persona. |
 | **Data Act** (Reg. UE 2023/2854) | Di fatto no: riguarda prodotti connessi (es. l'orologio) e i servizi correlati del produttore. L'app non è né l'uno né l'altro. | La portabilità dei dati è comunque garantita (esportazione JSON/CSV in formato aperto). |
 | **Cyber Resilience Act** (Reg. UE 2024/2847) | No finché l'app è software open source non monetizzato. Diventa applicabile se viene messa sul mercato in un'attività commerciale (vendita, abbonamenti, pubblicità). | Già impostate le buone pratiche richieste: canale di segnalazione delle vulnerabilità (`SECURITY.md`), aggiornamenti di sicurezza, nessuna superficie d'attacco remota, dipendenze monitorate (Dependabot, `npm audit`), azioni CI fissate per SHA, checksum SHA-256 dell'APK. |
 | **NIS2** (Dir. UE 2022/2555, D.Lgs. 138/2024) | No: riguarda organizzazioni di settori essenziali/importanti, non un'app personale. | — |
@@ -23,7 +23,7 @@ Valutazione aggiornata al 21 dicembre 2026. Non è una consulenza legale: se l'a
 
 ## Misure tecniche
 - Content Security Policy: nessuna connessione o risorsa da domini esterni.
-- Android: 42 permessi Health Connect non usati rimossi dal manifest (controllo automatico in CI), backup cloud disattivato, FileProvider limitato alla cache, debug WebView disattivato, file esportati cancellati al riavvio.
+- Android: 44 permessi Health Connect non usati rimossi dal manifest (controllo automatico in CI), backup cloud disattivato, FileProvider limitato alla cache, debug WebView disattivato, file esportati cancellati al riavvio.
 - Validazione e limite di 20 MB sui file importati; protezione da CSV injection; escaping HTML dei dati mostrati.
 - CI con permessi minimi: solo il job di rilascio può scrivere nel repo.
 
