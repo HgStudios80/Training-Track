@@ -30,8 +30,12 @@ You need an https address, for example GitHub Pages (Settings → Pages → bran
 - **Android (Chrome):** ⋮ menu → *Add to Home screen*
 - **iPhone (Safari):** Share → *Add to Home Screen*
 
-## Your data
-It stays in `localStorage`, on your device only. Clearing the browser data deletes it, so make a backup now and then.
+## Data and privacy
+It stays in `localStorage`, on your device only: no account, server, ads or usage analytics. Clearing the browser data deletes it, so make a backup now and then. *Settings → Delete all data* erases everything at once.
+- [Privacy policy](privacypolicy.html) · [GDPR, Data Act, CRA compliance (IT)](docs/COMPLIANCE.md) · [Report a vulnerability](SECURITY.md)
+- The Android app reads only 5 data types from Health Connect (steps, distance, active calories, heart rate, workouts), writes nothing and makes no cloud backup.
+- In Athletes, only import another person's data with their explicit consent.
+- This is not a medical device.
 
 ## Limitations
 Smartwatch data is entered by hand: a web app cannot read it from the watch apps. If your watch broadcasts heart rate over standard Bluetooth, you can use *Live HR* in Chrome on Android. 
