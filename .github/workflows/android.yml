@@ -58,6 +58,13 @@ jobs:
           echo "$found"
           extra=$(echo "$found" | grep -v -E 'READ_(STEPS|DISTANCE|ACTIVE_CALORIES_BURNED|HEART_RATE|EXERCISE)$' || true)
           if [ -n "$extra" ]; then echo "::error::Permessi Health Connect non necessari: $extra"; exit 1; fi
+      - name: Check Bluetooth does not use location
+        run: |
+          m=$(find android/app/build/intermediates -path '*merged_manifest*' -name AndroidManifest.xml | head -n1)
+          perms=$(tr '\n' ' ' < "$m" | grep -oE '<uses-permission[^>]*>' | tr -s ' ')
+          echo "$perms" | grep 'BLUETOOTH_SCAN' | grep -q 'neverForLocation' || { echo "::error::BLUETOOTH_SCAN senza neverForLocation"; exit 1; }
+          bad=$(echo "$perms" | grep -E 'ACCESS_(FINE|COARSE)_LOCATION' | grep -v 'maxSdkVersion="30"' || true)
+          if [ -n "$bad" ]; then echo "::error::Posizione non limitata ad Android 11: $bad"; exit 1; fi
       - name: Collect APK
         run: |
           mkdir -p out

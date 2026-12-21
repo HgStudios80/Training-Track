@@ -42,6 +42,13 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Sensore cardio Bluetooth (plugin BluetoothLe). Da Android 12 la ricerca non usa la posizione
+         (neverForLocation): la posizione serve solo fino ad Android 11, dove il sistema la richiede per il Bluetooth. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" tools:node="replace" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" tools:node="replace" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="30" tools:node="replace" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+
     <!-- Health Connect: minimizzazione dei dati (GDPR art. 5 e 25, policy Google Play).
          L'app legge solo passi, distanza, calorie attive, frequenza cardiaca e allenamenti
          (permessi dichiarati dal plugin). Tutti gli altri permessi che il plugin dichiara

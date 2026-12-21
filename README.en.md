@@ -17,6 +17,7 @@ A web app to log your gym workouts. Plain HTML, CSS and JavaScript: no build ste
 - Progress chart and personal record for each exercise
 - Workout plan editable inside the app
 - JSON backup (export/import) and CSV export
+- Live heart rate from a Bluetooth sensor (chest strap, arm band or a watch that broadcasts HR), with zones and estimated kcal
 
 The initial plan is only an example: change it in the *Plan* section.
 
@@ -34,11 +35,20 @@ You need an https address, for example GitHub Pages (Settings → Pages → bran
 It stays in `localStorage`, on your device only: no account, server, ads or usage analytics. Clearing the browser data deletes it, so make a backup now and then. *Settings → Delete all data* erases everything at once.
 - [Privacy policy](privacypolicy.html) · [GDPR, Data Act, CRA compliance (IT)](docs/COMPLIANCE.md) · [Report a vulnerability](SECURITY.md)
 - The Android app reads only 5 data types from Health Connect (steps, distance, active calories, heart rate, workouts), writes nothing and makes no cloud backup.
+- The Bluetooth permission is declared *neverForLocation*: from Android 12 the app does not ask for location.
 - In Athletes, only import another person's data with their explicit consent.
 - This is not a medical device.
 
+## Bluetooth heart-rate sensor (live HR)
+In the *Activity* card, *Connect heart-rate sensor* pairs with any sensor using the standard Bluetooth heart-rate protocol: Polar Verity Sense / H10 / H9, Garmin HRM, Wahoo TICKR, Coospo, Magene and watches with a *broadcast heart rate* feature. Smart bands without that feature (Garmin CIRQA, many Xiaomi bands) won't work: use Health Connect for them, after the workout.
+- Works in the Android app (including Android 13 and earlier) and in the web version on Chrome for Android/desktop. Not on iPhone: Safari has no Bluetooth support in the browser.
+- Your heart rate stays visible above the timer, coloured by zone, with average, max and estimated kcal; every 15 seconds and on disconnect, average, max and kcal are saved in the workout.
+- If the signal drops, the app retries on its own for about a minute. The last sensor is remembered and reconnects next time without scanning (*Settings → Forget* to clear it).
+- Zones and kcal need age, weight and sex in *Settings* (max HR optional; otherwise 208 − 0.7 × age). Calories use the Keytel (2005) formula and are an estimate: kcal written by your watch take precedence.
+- Keep the app open while training: the screen stays on while the sensor is connected.
+
 ## Limitations
-Smartwatch data is entered by hand: a web app cannot read it from the watch apps. If your watch broadcasts heart rate over standard Bluetooth, you can use *Live HR* in Chrome on Android. 
+Without the Android app, watch data (steps, km, kcal) is entered by hand: a web app cannot read it from the watch apps.
 With the screen off or the app in the background the time stays correct, but the sound alert may not play. Vibration is not available on iPhone.
 
 ## License

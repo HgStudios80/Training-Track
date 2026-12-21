@@ -17,6 +17,7 @@ App web per registrare gli allenamenti in palestra. HTML, CSS e JavaScript puri,
 - Grafico dei progressi e record per esercizio
 - Scheda modificabile dall'app
 - Backup JSON (esporta/importa) ed esportazione CSV
+- Frequenza cardiaca in diretta da un sensore Bluetooth (fascia toracica, fascia da braccio o orologio che trasmette il battito), con zone e kcal stimate
 
 La scheda iniziale è solo un esempio: modificala dalla sezione Scheda.
 
@@ -34,11 +35,20 @@ Serve un indirizzo https, per esempio GitHub Pages (Settings → Pages → branc
 Restano in `localStorage`, solo sul dispositivo: niente account, server, pubblicità o statistiche d'uso. Cancellando i dati del browser si perdono: fai un backup ogni tanto. Da *Impostazioni → Elimina tutti i dati* cancelli tutto in un colpo.
 - [Informativa privacy](privacypolicy.html) · [Conformità GDPR, Data Act, CRA](docs/COMPLIANCE.md) · [Segnalare una vulnerabilità](SECURITY.md)
 - L'app Android legge da Health Connect solo 5 tipi di dati (passi, distanza, calorie attive, frequenza cardiaca, allenamenti), non scrive nulla e non fa backup sul cloud.
+- Il permesso Bluetooth è dichiarato *neverForLocation*: da Android 12 l'app non chiede la posizione.
 - Nella sezione Atleti importa i dati di un'altra persona solo con il suo consenso esplicito.
 - Non è un dispositivo medico.
 
+## Sensore cardio Bluetooth (FC live)
+Nella card *Attività*, *Collega sensore cardio* si collega a qualsiasi sensore che usa il protocollo Bluetooth standard per la frequenza cardiaca: Polar Verity Sense / H10 / H9, Garmin HRM, Wahoo TICKR, Coospo, Magene e gli orologi con la funzione *trasmetti frequenza cardiaca*. Le smart band senza questa funzione (Garmin CIRQA, molte Xiaomi) non vanno: per loro usa Health Connect, a fine allenamento.
+- Funziona nell'app Android (anche su Android 13 e precedenti) e nella versione web su Chrome per Android/PC. Non su iPhone: Safari non supporta il Bluetooth nel browser.
+- Il battito resta visibile sopra il cronometro, colorato per zona, con media, massimo e kcal stimate; ogni 15 secondi e allo scollegamento media, massimo e kcal vengono salvati nell'allenamento.
+- Se il segnale cade, l'app prova a ricollegarsi da sola per circa un minuto. L'ultimo sensore viene ricordato e la volta dopo si collega senza ricerca (*Impostazioni → Dimentica* per cancellarlo).
+- Zone e kcal richiedono età, peso e sesso in *Impostazioni* (FC max opzionale; altrimenti 208 − 0,7 × età). Le kcal usano la formula di Keytel (2005) e sono una stima: se l'orologio scrive già le kcal, quelle hanno la precedenza.
+- Tieni l'app aperta durante l'allenamento: lo schermo resta acceso mentre il sensore è collegato.
+
 ## Limiti
-I dati dell'orologio si inseriscono a mano: una web app non può leggerli dalle app dell'orologio. Se l'orologio trasmette la frequenza cardiaca via Bluetooth in modo standard, su Chrome per Android puoi usare *FC live*. 
+Senza app Android, i dati dell'orologio (passi, km, kcal) si inseriscono a mano: una web app non può leggerli dalle app dell'orologio.
 A schermo spento o con l'app in secondo piano il tempo resta corretto, ma l'avviso sonoro può non suonare. Su iPhone la vibrazione non è disponibile.
 
 ## Licenza

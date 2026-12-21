@@ -1,6 +1,6 @@
 {
   "name": "training-track",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Training Tracker: Android app shell (Capacitor) around the web app",
   "license": "MIT",
@@ -9,6 +9,7 @@
     "sync": "node scripts/build-web.mjs && cap sync android"
   },
   "dependencies": {
+    "@capacitor-community/bluetooth-le": "^9.0.0",
     "@capacitor/android": "^9.0.0",
     "@capacitor/core": "^9.0.0",
     "@capacitor/filesystem": "^9.0.0",
