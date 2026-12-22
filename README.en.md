@@ -15,11 +15,20 @@ A web app to log your gym workouts. Plain HTML, CSS and JavaScript: no build ste
 - Home with a weekly summary, last workout, recent records and a weekly workout goal
 - History with a filter by training day and charts (heart rate, kcal, steps, km, workouts per week)
 - Progress chart and personal record for each exercise
-- Workout plan editable inside the app
+- Workout plan editable inside the app, with notes for each exercise
+- Athletes section for personal trainers: see an athlete's workouts and prepare a new plan for them
+- Import a new plan without touching the history
 - JSON backup (export/import) and CSV export
 - Live heart rate from a Bluetooth sensor (chest strap, arm band or a watch that broadcasts HR), with zones and estimated kcal
 
 The initial plan is only an example: change it in the *Plan* section.
+
+## Plans from trainer to athlete
+1. **Trainer:** *Athletes* → *New athlete* (or *Import backup*) → *Plan* → create the plan from the athlete's current one, from your own, or from scratch.
+2. **Trainer:** *Send to athlete* creates a `training-plan-….json` file to send, for example by chat or email. It contains the plan only.
+3. **Athlete:** *Plan* → *Import a new plan*. Only the plan changes: all logged workouts stay.
+
+Exercises with the same name are linked to those already logged, so "last time" and charts carry on; those with a different name start from zero. Days removed from the plan can still be viewed and edited in History. Trainer and athlete both need version 1.3.0 or later.
 
 ## Android app
 Besides the web version there is an Android app (same code inside a Capacitor shell) that reads kcal, steps, km and heart rate from **Health Connect**, as written by your watch's app (Mi Fitness, Zepp, Garmin Connect, Samsung Health, etc.). In the *Activity* card, *Read from watch* fills the fields; then *Save to plan* uses them as the goal. In the Plan tab you can create and delete training days. Requires Android 8 or later; on Android 13 and earlier install *Health Connect* from the Play Store. Download the APK from *Releases* (tag `latest`); it is built by GitHub Actions. To rebuild locally: `npm ci && npm run sync`, then `./gradlew assembleDebug` in `android/`.

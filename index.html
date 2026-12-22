@@ -17,7 +17,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0d0d0f;--card:#17171b;--field:#222228;--line:#303038;--ink:#f2f2f4;--mut:#9b9ba6;--red:#1f6feb;--ok:#3fbf72}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;padding-bottom:calc(300px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;padding-bottom:calc(330px + env(safe-area-inset-bottom))}
 h1,h2,h3{margin:0;line-height:1.15}h1{font-size:24px}h1 b{color:var(--red)}h2{font-size:19px;margin:18px 0 10px}h3{font-size:17px}
 button,input,select{font:inherit;color:inherit}
 input,select{width:100%;height:46px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px}
@@ -58,16 +58,18 @@ header{padding-top:calc(14px + env(safe-area-inset-top))}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:5px 10px;font-size:14px;font-variant-numeric:tabular-nums}
 .linkbtn{width:100%;margin-top:8px;background:transparent;border:0;color:var(--mut);font-weight:400;text-decoration:underline}
 .empty{text-align:center}
-#plan .card{padding:16px;margin-bottom:16px}
-#plan .card .card{background:var(--bg,transparent);margin:14px 0 0;padding:14px}
-#plan details>label,#plan details>.row,#plan details>p{display:block;margin-top:14px}
-#plan details>p{margin-bottom:0}
-#plan .card .row{gap:12px;margin-top:12px}
-#plan .row>label{display:flex;flex-direction:column;gap:6px}
-#plan label.mut input{margin-top:6px}
-#plan [data-a=add]{width:100%;margin-top:16px}
-#plan [data-a=delday]{width:100%;margin-top:12px}
-#psave{position:sticky;bottom:12px;z-index:5;width:100%;margin-top:16px;min-height:52px;font-size:17px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
+.pled .card{padding:16px;margin-bottom:16px}
+.pled .card .card{background:var(--bg,transparent);margin:14px 0 0;padding:14px}
+.pled details>label,.pled details>.row,.pled details>p{display:block;margin-top:14px}
+.pled details>p{margin-bottom:0}
+.pled .card .row{gap:12px;margin-top:12px}
+.pled .row>label{display:flex;flex-direction:column;gap:6px}
+.pled label.mut input{margin-top:6px}
+.pled [data-a=add]{width:100%;margin-top:16px}
+.pled [data-a=delday],.pled [data-a=addday]{width:100%;margin-top:12px}
+.pled input[data-f=note]{margin-top:12px}
+.pled details>.row{display:flex}
+.psave{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;width:100%;margin-top:16px;min-height:52px;font-size:17px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 details summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
 .chk{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
 .chk input,.opt input{width:22px;height:22px;flex:none;accent-color:var(--red)}
@@ -104,6 +106,39 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 body.notimer #go,body.notimer #rst,body.notimer #clock,body.notimer #pre{display:none}
 #hrbar{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:4px}#hrbpm{font-size:40px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}#hrinfo{flex:1 0 100%;text-align:center}
 body.notimer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+/* movimento */
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{50%{transform:scale(1.18)}}
+main>section{animation:in .24s ease-out}
+button{transition:background-color .18s,border-color .18s,color .18s,transform .12s}button:active{transform:scale(.97)}
+input,select{transition:border-color .18s,background-color .18s}input:focus,select:focus{border-color:var(--red)}
+.meter i{transition:width .35s ease-out,background-color .2s}
+#bar{transition:background-color .3s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+label.mut input,label.mut select{color:var(--ink)}
+#pre,nav{margin-top:12px!important}
+/* allenamento */
+#v-train .card{padding:18px 16px;margin-bottom:18px;border-radius:18px;transition:border-color .25s}
+#v-train .days{gap:10px;margin:18px 0}#v-train .days button{min-height:48px}
+#v-train label.mut>input{margin-top:6px}
+.prog{margin:18px 0 20px}.prog p{display:flex;justify-content:space-between;margin:0 0 8px}
+#warmbox .chk{padding:12px 0;gap:14px}#warm{margin-top:10px}
+.xh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.xh h3{font-size:19px}
+.cnt{flex:none;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut);background:var(--field);border-radius:20px;padding:4px 11px;transition:background-color .2s,color .2s}.card.done .cnt{background:var(--ok);color:#06140b}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.meta span{font-size:13px;color:var(--mut);background:var(--field);border-radius:8px;padding:4px 10px}.meta .goal{color:var(--ink);font-weight:600}
+.xn{margin:12px 0 0;font-size:14px;color:var(--mut)}
+#exs .set{grid-template-columns:20px repeat(var(--n),minmax(0,1fr)) 52px;gap:10px;padding:8px 8px 8px 12px;margin-top:10px;border-radius:14px;background:rgba(255,255,255,.035);transition:background-color .2s}
+#exs .set.head{background:none;padding-top:0;padding-bottom:0;margin:16px 0 -4px}
+#exs .set.ok{background:rgba(63,191,114,.14)}
+#exs .set input{height:52px;font-size:19px;font-weight:600;border-radius:12px;font-variant-numeric:tabular-nums}
+#exs .set input::placeholder{color:#7f7f8b;font-weight:400}
+#exs .tick{min-height:52px;border-radius:12px;font-size:20px;color:var(--mut)}#exs .tick[aria-pressed=true]{color:#06140b}#exs .tick.pop{animation:pop .25s ease-out}
+@media(max-width:370px){#exs .set{grid-template-columns:14px repeat(var(--n),minmax(0,1fr)) 46px;gap:6px;padding:8px 6px}#exs .set input{font-size:17px}}
+#act .acts{gap:16px 12px;margin-top:14px}#act button{min-height:48px}
+/* schede per atleti */
+.two>button.act{min-height:52px}.stack{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.draft{border-color:var(--red)}
+.pbar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}.pbar button{min-height:52px;box-shadow:0 4px 16px rgba(0,0,0,.5)}
 </style>
 <script>
 const SKEY="training-tracker-settings",ACCENTS={blue:["#1f6feb","Blu","Blue"],green:["#1a7f37","Verde","Green"],purple:["#8250df","Viola","Purple"],orange:["#c2570c","Arancione","Orange"],red:["#d1242f","Rosso","Red"],pink:["#bf3989","Rosa","Pink"],teal:["#0f7b8a","Turchese","Teal"]};
@@ -121,7 +156,7 @@ document.documentElement.style.setProperty("--red",ACCENTS[cfg.color][0]);
 <section id="v-train" hidden>
   <div class="days" id="days"></div>
   <label class="mut">Data allenamento<input type="date" id="date"></label>
-  <p class="mut" id="sum"></p>
+  <div class="prog"><p class="mut"><span id="sum"></span><span id="sumpc"></span></p><div class="meter"><i id="sumbar"></i></div></div>
   <details class="card" id="warmbox"><summary>Riscaldamento</summary><div id="warm"></div></details>
   <div id="exs"></div>
   <div id="act"></div>
@@ -136,7 +171,9 @@ document.documentElement.style.setProperty("--red",ACCENTS[cfg.color][0]);
 <input type="file" id="cfile" accept=".json,application/json" hidden>
 <section id="v-settings" hidden></section>
 <section id="v-plan" hidden>
-  <h2>Scheda</h2><p class="mut">Le modifiche si salvano da sole, o con il tasto Salva. Lo storico resta.</p><div id="plan"></div>
+  <h2>Scheda</h2><p class="mut" id="pname" hidden></p><p class="mut">Le modifiche si salvano da sole, o con il tasto Salva. Lo storico resta.</p>
+  <button id="pimp" style="width:100%;margin:4px 0 16px">Importa una nuova scheda</button><input type="file" id="pfile" accept=".json,application/json" hidden>
+  <div id="plan" class="pled"></div>
   <h2>Backup</h2>
   <p class="mut">I dati stanno solo su questo telefono. Esporta un backup ogni tanto.</p>
   <div class="row"><button id="exp" class="red">Esporta</button><button id="imp">Importa</button><button id="csv">CSV</button></div>
@@ -180,8 +217,8 @@ function defaults(){ // scheda di esempio, modificabile dall'app
 // ---------- dati ----------
 function clean(d){ // controlla dati salvati o importati
   if(!d||d.v!==1||!Array.isArray(d.days)||!d.days.length||!Array.isArray(d.sessions))throw new Error("formato");
-  const t=(x,n=80)=>String(x??"").slice(0,n),id=x=>String(x??"").replace(/[^\w-]/g,"").slice(0,40)||uid();
-  return{v:1,wk:Math.min(14,Math.max(1,parseInt(d.wk)||3)),rest:num(d.rest)||150,warm:(d.warm||[]).map(x=>t(x)),
+  const t=(x,n=80)=>String(x??"").slice(0,n),id=x=>{const k=String(x??"").replace(/[^\w-]/g,"").slice(0,40);return k&&!(k in{})?k:uid()};
+  return{v:1,plan:t(d.plan,40),wk:Math.min(14,Math.max(1,parseInt(d.wk)||3)),rest:num(d.rest)||150,warm:(d.warm||[]).map(x=>t(x)),
     days:d.days.map(g=>({id:id(g.id),name:t(g.name,30),goal:pick(g.goal,GOAL),ex:(g.ex||[]).map(e=>({id:id(e.id),name:t(e.name),sets:Math.min(12,Math.max(1,parseInt(e.sets)||1)),reps:t(e.reps,20),rest:num(e.rest)||150,side:!!e.side,timed:!!e.timed,note:t(e.note,300)}))})),
     sessions:d.sessions.filter(s=>/^\d{4}-\d\d-\d\d$/.test(s.date)).map(s=>({id:id(s.id),date:s.date,day:id(s.day),dayName:t(s.dayName,30),note:t(s.note,300),act:pick(s.act,ACT),warm:(s.warm||[]).map(Boolean),
       ex:Object.fromEntries(Object.entries(s.ex||{}).map(([k,x])=>[id(k),{name:t(x.name),side:!!x.side,timed:!!x.timed,sets:(x.sets||[]).slice(0,12).map(r=>({a:t(r&&r.a,8),b:t(r&&r.b,8),r:t(r&&r.r,8),ok:!!(r&&r.ok)}))}]))}))};
@@ -198,8 +235,14 @@ const sorted=()=>db.sessions.filter(used).sort((a,b)=>b.date.localeCompare(a.dat
 
 // ---------- allenamento ----------
 let date=today(),dayId;
-{const l=sorted()[0];let i=l?db.days.findIndex(d=>d.id===l.day):-1;dayId=l&&l.date===date&&i>=0?l.day:db.days[(i+1)%db.days.length].id}
-const day=()=>db.days.find(d=>d.id===dayId)||db.days[0];
+function nextDay(){const l=sorted()[0];let i=l?db.days.findIndex(d=>d.id===l.day):-1;return l&&l.date===date&&i>=0?l.day:db.days[(i+1)%db.days.length].id}
+dayId=nextDay();
+// giorno di una scheda precedente: non è più in db.days, ma i suoi allenamenti si possono ancora aprire
+const oldDay=()=>{const s=db.sessions.find(s=>s.date===date&&s.day===dayId);return s&&{id:s.day,name:s.dayName,ex:[],goal:{},old:true}};
+const day=()=>db.days.find(d=>d.id===dayId)||oldDay()||db.days[0];
+const exGone=(k,x)=>({id:k,name:x.name,side:x.side,timed:x.timed,sets:Math.max(1,x.sets.length),reps:"",rest:db.rest,note:"",gone:true});
+// esercizi da mostrare: quelli della scheda più quelli registrati in questa seduta con una scheda precedente
+function trainEx(){const d=day(),s=find();return[...d.ex,...Object.entries(s?s.ex:{}).filter(([k,x])=>!d.ex.some(e=>e.id===k)&&x.sets.some(filled)).map(([k,x])=>exGone(k,x))]}
 const find=()=>db.sessions.find(s=>s.date===date&&s.day===day().id);
 function session(){
   let s=find();if(!s){s={id:uid(),date,day:day().id,dayName:day().name,note:"",act:{},warm:[],ex:{}};db.sessions.push(s)}
@@ -208,28 +251,29 @@ function session(){
 const prevOf=exId=>sorted().find(s=>s.date<date&&s.ex[exId]&&s.ex[exId].sets.some(filled));
 function renderTrain(){
   const d=day(),s=find();
-  $("days").innerHTML=db.days.map((g,i)=>`<button data-d="${g.id}" aria-pressed="${g.id===d.id}">${i+1} · ${esc(g.name)}</button>`).join("");
+  $("days").innerHTML=db.days.map((g,i)=>`<button data-d="${g.id}" aria-pressed="${g.id===d.id}">${i+1} · ${esc(g.name)}</button>`).join("")+(d.old?`<button data-d="${d.id}" aria-pressed="true">${esc(d.name)}</button>`:"");
   $("date").value=date;$("note").value=s?s.note:"";
   $("warm").innerHTML=db.warm.map((w,i)=>`<label class="chk"><input type="checkbox" data-w="${i}" ${s&&s.warm[i]?"checked":""}>${esc(w)}</label>`).join("");
-  $("exs").innerHTML=d.ex.map(e=>{
+  $("exs").innerHTML=trainEx().map(e=>{
     const cur=s&&s.ex[e.id],p=prevOf(e.id),old=p?p.ex[e.id].sets:[];
     const cols=[...(e.side?[["a",L("kg sx","kg L")],["b",L("kg dx","kg R")]]:[["a","kg"]]),["r",e.timed?L("sec","sec"):L("rip.","reps")]];
     const n=Math.max(e.sets,cur?cur.sets.length:0);
-    let h=`<div class="card" data-ex="${e.id}"><h3>${esc(e.name)}</h3><div class="mut">${e.sets}×${esc(e.reps)} · ${L("recupero","rest")} ${fmtT(e.rest)}${p?L(" · ultima volta "," · last time ")+dit(p.date):""}</div>${e.note?`<div class="mut">${esc(e.note)}</div>`:""}
+    let h=`<div class="card" data-ex="${e.id}"><div class="xh"><h3>${esc(e.name)}</h3><span class="cnt"></span></div><div class="meta">${e.gone?`<span>${L("Non è più nella scheda","No longer in your plan")}</span>`:`<span class="goal">${e.sets} × ${esc(e.reps)}</span><span>${L("recupero","rest")} ${fmtT(e.rest)}</span>`}${p?`<span>${L("ultima volta ","last time ")+dit(p.date)}</span>`:""}</div>${e.note?`<p class="xn">${esc(e.note)}</p>`:""}
     <div class="set head" style="--n:${cols.length}"><span></span>${cols.map(c=>`<span>${c[1]}</span>`).join("")}<span>${L("fatta","done")}</span></div>`;
     for(let i=0;i<n;i++){
       const r=cur&&cur.sets[i]||{},o=old[i]||{};
-      h+=`<div class="set" style="--n:${cols.length}" data-i="${i}"><span class="mut">${i+1}</span>${cols.map(([k,l])=>`<input inputmode="decimal" data-k="${k}" value="${esc(r[k]||"")}" placeholder="${esc(o[k]||"–")}" aria-label="${esc(e.name)} ${L("serie","set")} ${i+1} ${l}">`).join("")}<button class="tick" aria-pressed="${!!r.ok}" aria-label="${L("Serie "+(i+1)+" fatta","Set "+(i+1)+" done")}">✓</button></div>`;
+      h+=`<div class="set${r.ok?" ok":""}" style="--n:${cols.length}" data-i="${i}"><span class="mut">${i+1}</span>${cols.map(([k,l])=>`<input inputmode="decimal" data-k="${k}" value="${esc(r[k]||"")}" placeholder="${esc(o[k]||"–")}" aria-label="${esc(e.name)} ${L("serie","set")} ${i+1} ${l}">`).join("")}<button class="tick" aria-pressed="${!!r.ok}" aria-label="${L("Serie "+(i+1)+" fatta","Set "+(i+1)+" done")}">✓</button></div>`;
     }
     return h+"</div>";
   }).join("");
   renderActivity();progress();
 }
 function progress(){
-  const d=day(),s=find();let tot=0,ok=0;
-  for(const e of d.ex){const x=s&&s.ex[e.id],k=x?x.sets.filter(r=>r&&r.ok).length:0;tot+=e.sets;ok+=Math.min(k,e.sets);
-    const c=document.querySelector(`.card[data-ex="${e.id}"]`);if(c)c.classList.toggle("done",k>=e.sets)}
+  const s=find();let tot=0,ok=0;
+  for(const e of trainEx()){const x=s&&s.ex[e.id],k=x?x.sets.filter(r=>r&&r.ok).length:0;if(!e.gone||day().old){tot+=e.sets;ok+=Math.min(k,e.sets)}
+    const c=document.querySelector(`.card[data-ex="${e.id}"]`);if(c){c.classList.toggle("done",k>=e.sets);c.querySelector(".cnt").textContent=k+"/"+e.sets}}
   $("sum").textContent=L(`Serie completate: ${ok} di ${tot}`,`Sets completed: ${ok} of ${tot}`);
+  const pc=tot?Math.round(ok/tot*100):0;$("sumpc").textContent=pc+"%";$("sumbar").style.width=pc+"%";$("sumbar").className=pc===100?"ok":"";
 }
 function toast(t){let e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");document.body.append(e)}e.textContent=t;e.className="show";clearTimeout(toast.t);toast.t=setTimeout(()=>e.className="",2200)}
 // ---------- attività ----------
@@ -237,12 +281,12 @@ const ACTL=()=>({hrAvg:L("FC media (bpm)","Avg HR (bpm)"),hrMax:L("FC max (bpm)"
 function actDone(){
   const s=find(),a=s&&s.act||{},g=day().goal||{},ks=GOAL.filter(k=>num(g[k])),ok=ks.length>0&&ks.every(k=>num(a[k])>=num(g[k]));
   const c=$("act").firstElementChild;if(c)c.classList.toggle("done",ok);
-  const g2=$("savegoal");if(g2)g2.style.display=GOAL.some(k=>num(a[k]))?"":"none";
+  const g2=$("savegoal");if(g2)g2.style.display=!day().old&&GOAL.some(k=>num(a[k]))?"":"none";
 }
 function renderActivity(){
   const s=find(),a=s&&s.act||{},g=day().goal||{},l=ACTL();
   $("act").innerHTML=`<div class="card"><h3>${L("Attività","Activity")}</h3><div class="acts">${ACT.map(k=>`<label class="mut">${l[k]}${num(g[k])?" · "+L("obiettivo","goal")+" "+g[k]:""}<input inputmode="decimal" data-a="${k}" value="${esc(a[k]||"")}" placeholder="–"></label>`).join("")}</div>
-  ${nat()?`<button id="watch" style="width:100%;margin-top:10px">${L("Leggi dall'orologio","Read from watch")}</button><div id="wlist"></div>`:""}<button id="savesession" class="red" style="width:100%;margin-top:10px">${L("Salva allenamento","Save workout")}</button><div class="row" style="margin-top:10px"><button id="savegoal">${L("Imposta come obiettivo","Set as goal")}</button>${hrAvail()?`<button id="hrlive"></button>`:""}</div><p class="mut" id="hrnow"></p>${hrAvail()&&!hr.on&&!(cfg.age&&cfg.kg&&cfg.sex)?`<p class="mut">${L("Per zone e kcal stimate inserisci età, peso e sesso in Impostazioni.","For zones and estimated kcal, enter age, weight and sex in Settings.")}</p>`:""}</div>`;
+  ${nat()?`<button id="watch" style="width:100%;margin-top:10px">${L("Leggi dall'orologio","Read from watch")}</button><div id="wlist"></div>`:""}<button id="savesession" class="red" style="width:100%;margin-top:10px">${L("Salva allenamento","Save workout")}</button><div class="row" style="margin-top:12px"><button id="savegoal">${L("Imposta come obiettivo","Set as goal")}</button>${hrAvail()?`<button id="hrlive"></button>`:""}</div><p class="mut" id="hrnow"></p>${hrAvail()&&!hr.on&&!(cfg.age&&cfg.kg&&cfg.sex)?`<p class="mut">${L("Per zone e kcal stimate inserisci età, peso e sesso in Impostazioni.","For zones and estimated kcal, enter age, weight and sex in Settings.")}</p>`:""}</div>`;
   actDone();hrUI();
 }
 $("act").oninput=ev=>{const k=ev.target.dataset.a;if(!k)return;const s=session();s.act=s.act||{};s.act[k]=numStr(ev.target.value);save();actDone()};
@@ -406,7 +450,7 @@ async function hrStop(){
 }
 const hrToggle=()=>hr.on?hrStop():hrStart();
 function row(el){
-  const card=el.closest("[data-ex]"),i=+el.closest(".set").dataset.i,e=day().ex.find(x=>x.id===card.dataset.ex),s=session();
+  const card=el.closest("[data-ex]"),i=+el.closest(".set").dataset.i,s=session(),k0=card.dataset.ex,e=day().ex.find(x=>x.id===k0)||exGone(k0,s.ex[k0]);
   const x=s.ex[e.id]||(s.ex[e.id]={name:e.name,side:e.side,timed:e.timed,sets:[]});
   for(let k=0;k<=i;k++)x.sets[k]=x.sets[k]||{a:"",b:"",r:"",ok:false};
   return{e,r:x.sets[i]};
@@ -422,7 +466,7 @@ $("exs").onclick=ev=>{
     b.parentElement.querySelectorAll("input").forEach(i=>{if(!i.value&&i.placeholder!=="–"){i.value=i.placeholder;r[i.dataset.k]=i.value}});
     setRest(e.rest);start(true);
   }
-  b.setAttribute("aria-pressed",r.ok);save();progress();
+  b.setAttribute("aria-pressed",r.ok);b.parentElement.classList.toggle("ok",r.ok);b.classList.toggle("pop",r.ok);save();progress();
 };
 
 // ---------- cronometro ----------
@@ -453,6 +497,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){awake();t
 
 // ---------- storico ----------
 let histDay="all";
+// giorni per i filtri: quelli della scheda attuale più quelli di schede precedenti presenti nello storico
+const allDays=d=>{const m=new Map(d.days.map(g=>[g.id,g.name]));for(const s of d.sessions)if(used(s)&&!m.has(s.day))m.set(s.day,s.dayName||"–");return[...m].map(([id,name])=>({id,name}))};
 const histList=()=>sorted().filter(s=>histDay==="all"||s.day===histDay);
 const isoD=x=>new Date(x-x.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const monOf=d=>{const x=new Date(d+"T00:00:00");x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
@@ -477,11 +523,11 @@ const actLine=s=>{const a=s.act||{},p=[];
   if(a.kcal)p.push(a.kcal+" kcal");if(a.steps)p.push(a.steps+" "+L("passi","steps"));if(a.km)p.push(a.km+" km");
   return p.join(" · ")};
 function renderHist(){
-  if(histDay!=="all"&&!db.days.some(d=>d.id===histDay))histDay="all";
+  const hds=allDays(db);if(histDay!=="all"&&!hds.some(d=>d.id===histDay))histDay="all";
   const list=histList(),month=today().slice(0,7),asc=list.slice().reverse();
   const ser=(k)=>asc.filter(s=>s.act&&num(s.act[k])!=null&&s.act[k]!=="").map(s=>({d:s.date,v:num(s.act[k])}));
   $("v-hist").innerHTML=`<h2>${L("Storico","History")}</h2>
-  <div class="filt" role="group" aria-label="${L("Giorno di allenamento","Workout day")}"><button data-hd="all" aria-pressed="${histDay==="all"}">${L("Tutti","All")}</button>${db.days.map(d=>`<button data-hd="${d.id}" aria-pressed="${histDay===d.id}">${esc(d.name)}</button>`).join("")}</div>
+  <div class="filt" role="group" aria-label="${L("Giorno di allenamento","Workout day")}"><button data-hd="all" aria-pressed="${histDay==="all"}">${L("Tutti","All")}</button>${hds.map(d=>`<button data-hd="${d.id}" aria-pressed="${histDay===d.id}">${esc(d.name)}</button>`).join("")}</div>
   <p class="mut">${list.filter(s=>s.date.startsWith(month)).length} ${L("allenamenti questo mese","workout(s) this month")} · ${list.length} ${L("in totale","in total")}</p>`+
   (list.length?barChart(weekCounts(list),L("Allenamenti per settimana (da lunedì)","Workouts per week (from Monday)"))+lineChart(ser("hrAvg"),L("FC media","Avg HR"),"bpm")+lineChart(ser("kcal"),L("Kcal bruciate","Calories burned"),"kcal")+lineChart(ser("steps"),L("Passi","Steps"),L("passi","steps"))+lineChart(ser("km"),L("Distanza","Distance"),"km"):"")+
   (list.map(s=>{const rows=Object.values(s.ex).filter(x=>x.sets.some(filled));return `<details class="card"><summary>${dit(s.date)} · ${esc(s.dayName)}</summary>${actLine(s)?`<p class="mut">${esc(actLine(s))}</p>`:""}${rows.length?`<table>${rows.map(x=>`<tr><th>${esc(x.name)}</th><td>${x.sets.filter(filled).map(r=>esc((x.side?(r.a||"–")+"/"+(r.b||"–"):r.a||"–")+" kg × "+(r.r||"–")+(x.timed?" s":""))).join("<br>")}</td></tr>`).join("")}</table>`:""}${s.note?`<p class="mut">${esc(s.note)}</p>`:""}<div class="row"><button data-open="${s.id}">${L("Modifica","Edit")}</button><button data-del="${s.id}">${L("Elimina","Delete")}</button></div></details>`}).join("")||`<p class="mut">${histDay==="all"?L("Ancora nessun allenamento registrato.","No workouts logged yet."):L("Nessun allenamento per questo giorno.","No workouts for this day.")}</p>`);
@@ -489,7 +535,7 @@ function renderHist(){
 $("v-hist").onclick=ev=>{
   const f=ev.target.closest("[data-hd]");if(f){histDay=f.dataset.hd;return renderHist()}
   const o=ev.target.dataset.open,x=ev.target.dataset.del;
-  if(o){const s=db.sessions.find(s=>s.id===o);if(!db.days.some(d=>d.id===s.day))return alert(L("Questo giorno non è più nella scheda.","This day is no longer in your plan."));date=s.date;dayId=s.day;show("train")}
+  if(o){const s=db.sessions.find(s=>s.id===o);date=s.date;dayId=s.day;show("train")}
   if(x&&confirm(L("Eliminare questo allenamento? Non si può annullare.","Delete this workout? This cannot be undone."))){db.sessions=db.sessions.filter(s=>s.id!==x);save();renderHist()}
 };
 
@@ -511,42 +557,93 @@ function draw(){
 $("psel").onchange=draw;
 
 // ---------- scheda ----------
-function renderPlan(open){
-  $("plan").innerHTML=`<div class="card"><label class="mut">${L("Obiettivo: allenamenti a settimana","Goal: workouts per week")}<input data-wk inputmode="numeric" value="${db.wk||3}"></label></div>`+db.days.map(d=>`<details class="card" data-d="${d.id}" ${open===d.id?"open":""}><summary>${esc(d.name)} · ${d.ex.length} ${L("esercizi","exercises")}</summary>
+// Lo stesso editor serve per la propria scheda e per quelle preparate per gli atleti.
+// get() restituisce la scheda {days,wk}, set() la ripulisce e la salva, foot sono i tasti in fondo.
+function planEditor(root,get,set,foot){
+ const ren=open=>{const p=get();root.innerHTML=`<div class="card"><label class="mut">${L("Obiettivo: allenamenti a settimana","Goal: workouts per week")}<input data-wk inputmode="numeric" value="${p.wk||3}"></label></div>`+p.days.map(d=>`<details class="card" data-d="${d.id}" ${open===d.id?"open":""}><summary>${esc(d.name)} · ${d.ex.length} ${d.ex.length===1?L("esercizio","exercise"):L("esercizi","exercises")}</summary>
   <label class="mut">${L("Nome del giorno","Day name")}<input data-f="day" value="${esc(d.name)}" maxlength="30"></label>
   <p class="mut">${L("Obiettivi del giorno (facoltativi)","Daily goals (optional)")}</p><div class="row">${GOAL.map(k=>`<label class="mut">${ACTL()[k]}<input data-f="goal-${k}" inputmode="decimal" value="${esc((d.goal||{})[k]||"")}"></label>`).join("")}</div>
   ${d.ex.map(e=>`<div class="card" data-e="${e.id}"><input data-f="name" value="${esc(e.name)}" aria-label="${L("Esercizio","Exercise")}">
   <div class="row"><label class="mut">${L("Serie","Sets")}<input data-f="sets" inputmode="numeric" value="${e.sets}"></label><label class="mut">${L("Ripetizioni","Reps")}<input data-f="reps" value="${esc(e.reps)}"></label><label class="mut">${L("Recupero (s)","Rest (s)")}<input data-f="rest" inputmode="numeric" value="${e.rest}"></label></div>
-  <div class="row"><label class="opt"><input type="checkbox" data-f="side" ${e.side?"checked":""}>${L("sx/dx","L/R")}</label><label class="opt"><input type="checkbox" data-f="timed" ${e.timed?"checked":""}>${L("a tempo","timed")}</label><button class="fix" data-a="up" aria-label="${L("Sposta su","Move up")}">↑</button><button class="fix" data-a="del">${L("Togli","Remove")}</button></div></div>`).join("")}
-  <button data-a="add">+ ${L("Esercizio","Exercise")}</button>${db.days.length>1?`<button data-a="delday" style="margin-top:8px">${L("Elimina questo giorno","Delete this day")}</button>`:""}</details>`).join("")+`<button id="addday" style="width:100%;margin-top:4px">+ ${L("Giorno di allenamento","Training day")}</button><button id="psave" class="red">${L("Salva scheda","Save plan")}</button>`;
-}
-$("plan").onchange=ev=>{
-  if("wk"in ev.target.dataset){db.wk=parseInt(ev.target.value)||3;db=clean(db);save();ev.target.value=db.wk;return}
-  const f=ev.target.dataset.f;if(!f)return;const d=db.days.find(d=>d.id===ev.target.closest("[data-d]").dataset.d);
+  <div class="row"><label class="opt"><input type="checkbox" data-f="side" ${e.side?"checked":""}>${L("sx/dx","L/R")}</label><label class="opt"><input type="checkbox" data-f="timed" ${e.timed?"checked":""}>${L("a tempo","timed")}</label><button class="fix" data-a="up" aria-label="${L("Sposta su","Move up")}">↑</button><button class="fix" data-a="del">${L("Togli","Remove")}</button></div><input data-f="note" value="${esc(e.note)}" maxlength="300" placeholder="${L("Note (es. esecuzione, tempo)","Notes (e.g. form, tempo)")}" aria-label="${L("Note","Notes")}"></div>`).join("")}
+  <button data-a="add">+ ${L("Esercizio","Exercise")}</button>${p.days.length>1?`<button data-a="delday">${L("Elimina questo giorno","Delete this day")}</button>`:""}</details>`).join("")+`<button data-a="addday">+ ${L("Giorno di allenamento","Training day")}</button>${foot()}`};
+root.onchange=ev=>{
+  const p=get();
+  if("wk"in ev.target.dataset){p.wk=parseInt(ev.target.value)||3;set();ev.target.value=get().wk;return}
+  const f=ev.target.dataset.f;if(!f)return;const d=p.days.find(d=>d.id===ev.target.closest("[data-d]").dataset.d);
   if(f.startsWith("goal-")){d.goal=d.goal||{};d.goal[f.slice(5)]=numStr(ev.target.value)}
   else if(f==="day")d.name=ev.target.value.trim()||d.name;
   else{const e=d.ex.find(e=>e.id===ev.target.closest("[data-e]").dataset.e);
     e[f]=ev.target.type==="checkbox"?ev.target.checked:ev.target.value.trim()}
-  db=clean(db);save();
+  set();
 };
-$("plan").onclick=ev=>{
-  const sv=ev.target.closest("#psave");
-  if(sv){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();db=clean(db);save();sv.textContent="✓ "+L("Salvato","Saved");setTimeout(()=>{if(sv.isConnected)sv.textContent=L("Salva scheda","Save plan")},1500);return}
-  if(ev.target.closest("#addday")){
-    const n=db.days.length,d={id:uid(),name:L("Giorno ","Day ")+(n<26?String.fromCharCode(65+n):n+1),goal:{},ex:[]};
-    db.days.push(d);save();renderPlan(d.id);const i=$("plan").querySelector(`[data-d="${d.id}"] [data-f="day"]`);if(i){i.scrollIntoView({block:"center"});i.select()}return;
+root.onclick=ev=>{
+  const p=get(),sv=ev.target.closest(".psave");
+  if(sv){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();set();sv.textContent="✓ "+L("Salvato","Saved");setTimeout(()=>{if(sv.isConnected)sv.textContent=L("Salva scheda","Save plan")},1500);return}
+  if(ev.target.closest("[data-a=addday]")){
+    const n=p.days.length,d={id:uid(),name:L("Giorno ","Day ")+(n<26?String.fromCharCode(65+n):n+1),goal:{},ex:[]};
+    p.days.push(d);set();ren(d.id);const i=root.querySelector(`[data-d="${d.id}"] [data-f="day"]`);if(i){i.scrollIntoView({block:"center"});i.select()}return;
   }
-  const a=ev.target.dataset.a;if(!a)return;const d=db.days.find(d=>d.id===ev.target.closest("[data-d]").dataset.d);
+  const a=ev.target.dataset.a;if(!a)return;const d=p.days.find(d=>d.id===ev.target.closest("[data-d]").dataset.d);
   if(a==="delday"){
-    if(db.days.length<2)return;
+    if(p.days.length<2)return;
     if(!confirm(L("Eliminare il giorno "+d.name+" dalla scheda? Gli allenamenti già fatti restano nello storico.","Delete the day "+d.name+" from the plan? Past workouts stay in your history.")))return;
-    db.days=db.days.filter(x=>x.id!==d.id);if(dayId===d.id)dayId=db.days[0].id;save();return renderPlan();
+    p.days=p.days.filter(x=>x.id!==d.id);set();return ren();
   }
   if(a==="add")d.ex.push({id:uid(),name:L("Nuovo esercizio","New exercise"),sets:3,reps:"8",rest:120,side:false,timed:false,note:""});
   else{const i=d.ex.findIndex(e=>e.id===ev.target.closest("[data-e]").dataset.e);
     if(a==="del"){if(!confirm(L("Togliere "+d.ex[i].name+" dalla scheda?","Remove "+d.ex[i].name+" from the plan?")))return;d.ex.splice(i,1)}
     else if(i>0)[d.ex[i-1],d.ex[i]]=[d.ex[i],d.ex[i-1]]}
-  save();renderPlan(d.id);
+  set();ren(d.id);
+};
+ return ren;
+}
+const drawPlan=planEditor($("plan"),()=>db,()=>{db=clean(db);if(!db.days.some(d=>d.id===dayId))dayId=db.days[0].id;save()},()=>`<button class="red psave">${L("Salva scheda","Save plan")}</button>`);
+function renderPlan(open){$("pname").hidden=!db.plan;$("pname").textContent=L("Scheda attuale: ","Current plan: ")+db.plan;drawPlan(open)}
+
+// ---------- importare una nuova scheda (lo storico non si tocca) ----------
+const PTYPE="training-plan";
+// legge un file scheda, oppure un backup da cui prende solo la scheda
+function readPlan(o){
+  const d=clean({v:o&&o.v,plan:o&&(o.type===PTYPE?o.name:o.plan),days:o&&o.days,wk:o&&o.wk,warm:o&&o.warm,sessions:[]});
+  if(!d.days.some(g=>g.ex.length))throw new Error("vuota");
+  return{name:d.plan,days:d.days,wk:d.wk,warm:d.warm};
+}
+const norm=x=>String(x).toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+// Collega giorni ed esercizi della nuova scheda a quelli già registrati. Conta il nome: stesso nome = stesso id, così
+// "ultima volta" e progressi continuano; id già usato da un esercizio diverso = id nuovo, così i dati non si mescolano.
+function matcher(known){
+  const m=new Map(),add=(id,n)=>{if(!m.has(id))m.set(id,new Set());m.get(id).add(norm(n))};
+  for(const[id,n]of known)add(id,n);
+  return(id,name,taken)=>{
+    const n=norm(name),same=n?[...m].filter(([k,v])=>v.has(n)&&!taken.has(k)).map(([k])=>k):[];
+    const out=same.includes(id)?id:same[0]||(m.has(id)||taken.has(id)?uid():id);
+    taken.add(out);add(out,name);return out;
+  };
+}
+function applyPlan(p){
+  const ss=sorted(),old=db.days;
+  const dayOf=matcher([...old.map(d=>[d.id,d.name]),...ss.map(s=>[s.day,s.dayName])]);
+  const exOf=matcher([...old.flatMap(d=>d.ex.map(e=>[e.id,e.name])),...ss.flatMap(s=>Object.entries(s.ex).map(([k,x])=>[k,x.name]))]);
+  const dt=new Set();
+  const days=p.days.map(d=>{const id=dayOf(d.id,d.name,dt),et=new Set(),was=old.find(x=>x.id===id);
+    return{...d,id,goal:GOAL.some(k=>d.goal[k])||!was?d.goal:was.goal,ex:d.ex.map(e=>({...e,id:exOf(e.id,e.name,et)}))}});
+  db=clean({...db,days,wk:p.wk,plan:p.name,warm:p.warm.length?p.warm:db.warm});
+  date=today();dayId=nextDay();save();
+}
+function importPlan(o){
+  if(broken)return alert(L("I dati salvati non sono leggibili: importa prima un backup.","Saved data cannot be read: import a backup first."));
+  let p;try{p=readPlan(o)}catch(e){return alert(L("Questo file non contiene una scheda valida.","This file does not contain a valid plan."))}
+  const n=sorted().length;
+  if(!confirm(L("Importare la scheda","Import the plan")+(p.name?" \""+p.name+"\"":"")+"?\n\n"+p.days.map(d=>"• "+d.name+": "+d.ex.length+" "+(d.ex.length===1?L("esercizio","exercise"):L("esercizi","exercises"))).join("\n")+"\n\n"+L("Sostituisce la scheda attuale. Lo storico resta intatto","It replaces your current plan. Your history stays intact")+" ("+n+" "+(n===1?L("allenamento","workout"):L("allenamenti","workouts"))+").")) return;
+  applyPlan(p);renderPlan();toast(L("Nuova scheda importata ✓","New plan imported ✓"));
+}
+$("pimp").onclick=()=>$("pfile").click();
+$("pfile").onchange=async()=>{
+  const f=$("pfile").files[0];$("pfile").value="";if(!f)return;
+  if(f.size>MAXF)return alert(L("File troppo grande.","File too large."));
+  let o=null;try{o=JSON.parse(await f.text())}catch(e){}
+  importPlan(o);
 };
 
 // ---------- backup ----------
@@ -578,7 +675,8 @@ $("imp").onclick=()=>$("file").click();
 $("file").onchange=async()=>{
   const f=$("file").files[0];$("file").value="";if(!f)return;
   if(f.size>MAXF)return alert(L("File troppo grande.","File too large."));
-  try{const d=clean(JSON.parse(await f.text()));
+  try{const o=JSON.parse(await f.text());if(o&&o.type===PTYPE)return importPlan(o); // è una scheda, non un backup
+    const d=clean(o);
     if(!confirm(L("Sostituire scheda e storico con il backup?","Replace plan and history with the backup?")))return;
     db=d;broken=false;save();dayId=db.days[0].id;setRest(db.rest);renderPlan();alert(L("Backup importato.","Backup imported."));
   }catch(e){alert(L("File non valido.","Invalid file."))}
@@ -587,8 +685,11 @@ $("file").onchange=async()=>{
 
 // ---------- atleti: dati di altre persone (sola lettura, separati dai tuoi) ----------
 const CKEY="training-tracker-clients";
+// scheda preparata dal trainer per un atleta: sta accanto ai dati importati, che restano in sola lettura
+const planOf=p=>{const d=clean({v:1,plan:p.name,days:p.days,wk:p.wk,warm:p.warm,sessions:[]});return{name:d.plan,at:String(p.at||today()).slice(0,10),days:d.days,wk:d.wk,warm:d.warm}};
+let cEdit=false;
 let clients=[],cOpen=null,cDay="all",cEx="",cTarget=null,cTab="sum";
-try{const r=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(r))for(const c of r){try{clients.push({id:String(c.id).replace(/[^\w-]/g,""),name:String(c.name).slice(0,40),at:String(c.at).slice(0,10),data:clean(c.data)})}catch(e){}}}catch(e){}
+try{const r=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(r))for(const c of r){try{clients.push({id:String(c.id).replace(/[^\w-]/g,""),name:String(c.name).slice(0,40),at:String(c.at).slice(0,10),blank:c.blank===true,plan:c.plan?planOf(c.plan):null,data:clean(c.data)})}catch(e){}}}catch(e){}
 function saveClients(){
   try{localStorage.setItem(CKEY,JSON.stringify(clients));return true}
   catch(e){alert(L("Impossibile salvare questi dati su questo browser: spazio insufficiente.","Cannot save this data in this browser: not enough space."));return false}
@@ -600,8 +701,10 @@ const cTabs=()=>[["sum",L("Riepilogo","Summary")],["wk",L("Allenamenti","Workout
 function renderClients(){
   const c=clients.find(x=>x.id===cOpen);
   if(!c){cOpen=null;return renderClientList()}
-  const all=cSess(c);
-  if(cDay!=="all"&&!c.data.days.some(d=>d.id===cDay))cDay="all";
+  if(cEdit&&c.plan)return renderPlanFor(c);
+  const all=cSess(c),cds=allDays(c.data);
+  if(c.blank)cTab="plan";
+  if(cDay!=="all"&&!cds.some(d=>d.id===cDay))cDay="all";
   const list=all.filter(s=>cDay==="all"||s.day===cDay),asc=list.slice().reverse(),month=today().slice(0,7);
   const ser=k=>asc.filter(s=>s.act&&num(s.act[k])!=null&&s.act[k]!=="").map(s=>({d:s.date,v:num(s.act[k])}));
   const exs=new Map();for(const s of all)for(const[k,x]of Object.entries(s.ex))if(x.sets.some(filled))exs.set(k,x.name);
@@ -618,18 +721,36 @@ function renderClients(){
     const recs=[...exs].map(([k,n])=>({n,v:Math.max(-1,...all.filter(s=>s.ex[k]).map(s=>best(s.ex[k])))})).filter(r=>r.v>=0).sort((a,b)=>b.v-a.v);
     body=exs.size?`<div class="card"><h3>${L("Progressi per esercizio","Progress by exercise")}</h3><select data-cex aria-label="${L("Esercizio","Exercise")}">${[...exs].map(([k,n])=>`<option value="${esc(k)}" ${k===cEx?"selected":""}>${esc(n)}</option>`).join("")}</select>${lineChart(pts,L("Carico massimo","Top weight"),"kg")}</div>`+(recs.length?`<div class="card"><h3>${L("Carichi massimi","Top weights")}</h3>${recs.map(r=>`<div class="rec"><span>${esc(r.n)}</span><b>${r.v} kg</b></div>`).join("")}</div>`:""):`<p class="mut">${L("Nessun peso registrato.","No weights logged.")}</p>`;
   }else{
-    body=c.data.days.map(d=>`<div class="card"><h3>${esc(d.name)}</h3>${d.ex.map(e=>`<div class="rec"><span>${esc(e.name)}</span><span class="mut">${e.sets}×${esc(e.reps)}${e.side?" "+L("a lato","per side"):""} · ${e.rest}s</span></div>`).join("")||`<p class="mut">–</p>`}</div>`).join("");
+    const nx=c.plan?c.plan.days.reduce((t,d)=>t+d.ex.length,0):0;
+    body=(c.plan?`<div class="card draft"><p class="mut" style="margin-top:0">${L("Nuova scheda preparata da te","New plan prepared by you")}</p><h3>${esc(c.plan.name||L("Senza nome","Untitled"))}</h3><p class="mut">${c.plan.days.length} ${c.plan.days.length===1?L("giorno","day"):L("giorni","days")} · ${nx} ${nx===1?L("esercizio","exercise"):L("esercizi","exercises")} · ${L("modificata il ","edited on ")}${esc(dit(c.plan.at))}</p><div class="stack"><button class="red" data-psend="1">${L("Invia all'atleta","Send to athlete")}</button><button data-pedit="1">${L("Modifica","Edit")}</button><button data-pdel="1">${L("Elimina questa scheda","Delete this plan")}</button></div></div>`
+      :`<div class="card"><h3>${L("Crea una nuova scheda","Create a new plan")}</h3><p class="mut">${L("Scegli da dove partire. I dati dell'atleta non cambiano.","Choose a starting point. The athlete's data does not change.")}</p><div class="stack">${c.blank?"":`<button class="red" data-pnew="cur">${L("Dalla sua scheda attuale","From their current plan")}</button>`}<button data-pnew="mine">${L("Dalla mia scheda","From my own plan")}</button><button ${c.blank?`class="red" `:""}data-pnew="empty">${L("Scheda vuota","Blank plan")}</button></div></div>`)
+      +(c.blank?"":`<h2>${L("Scheda attuale dell'atleta","Athlete's current plan")}</h2>`+c.data.days.map(d=>`<div class="card"><h3>${esc(d.name)}</h3>${d.ex.map(e=>`<div class="rec"><span>${esc(e.name)}</span><span class="mut">${e.sets}×${esc(e.reps)}${e.side?" "+L("a lato","per side"):""} · ${e.rest}s</span></div>`).join("")||`<p class="mut">–</p>`}</div>`).join(""));
   }
-  $("v-clients").innerHTML=`<div class="row chead"><button class="fix" data-cback="1">← ${L("Atleti","Athletes")}</button><details class="menu fix"><summary aria-label="${L("Altre azioni","More actions")}">⋯</summary><div class="menubox"><button data-cupd="${c.id}">${L("Aggiorna con nuovo file","Update from new file")}</button><button data-cdel="${c.id}">${L("Elimina questi dati","Delete this data")}</button></div></details></div>
-  <div class="ahead"><span class="av">${esc(ini(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="mut">${L("Sola lettura · importato il ","Read-only · imported on ")}${esc(dit(c.at))} · ${kb(c)} KB</p></div></div>
-  <div class="stats"><div class="card"><b>${list.filter(s=>s.date.startsWith(month)).length}</b><span class="mut">${L("questo mese","this month")}</span></div><div class="card"><b>${list.length}</b><span class="mut">${L("in totale","in total")}</span></div><div class="card"><b>${list[0]?dit(list[0].date).slice(0,5):"–"}</b><span class="mut">${L("ultimo","last")}</span></div></div>
-  <div class="filt" role="group" aria-label="${L("Giorno di allenamento","Workout day")}"><button data-cd="all" aria-pressed="${cDay==="all"}">${L("Tutti","All")}</button>${c.data.days.map(d=>`<button data-cd="${d.id}" aria-pressed="${cDay===d.id}">${esc(d.name)}</button>`).join("")}</div>
-  <div class="tabs" role="tablist">${cTabs().map(([k,t])=>`<button role="tab" data-ct="${k}" aria-selected="${cTab===k}">${t}</button>`).join("")}</div>`+body;
+  $("v-clients").innerHTML=`<div class="row chead"><button class="fix" data-cback="1">← ${L("Atleti","Athletes")}</button><details class="menu fix"><summary aria-label="${L("Altre azioni","More actions")}">⋯</summary><div class="menubox"><button data-cupd="${c.id}">${c.blank?L("Importa il suo backup","Import their backup"):L("Aggiorna con nuovo file","Update from new file")}</button><button data-cdel="${c.id}">${L("Elimina questi dati","Delete this data")}</button></div></details></div>
+  <div class="ahead"><span class="av">${esc(ini(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="mut">${c.blank?L("Nessun allenamento importato","No workouts imported yet"):L("Sola lettura · importato il ","Read-only · imported on ")+esc(dit(c.at))+" · "+kb(c)+" KB"}</p></div></div>
+  ${c.blank?"":`<div class="stats"><div class="card"><b>${list.filter(s=>s.date.startsWith(month)).length}</b><span class="mut">${L("questo mese","this month")}</span></div><div class="card"><b>${list.length}</b><span class="mut">${L("in totale","in total")}</span></div><div class="card"><b>${list[0]?dit(list[0].date).slice(0,5):"–"}</b><span class="mut">${L("ultimo","last")}</span></div></div>
+  <div class="filt" role="group" aria-label="${L("Giorno di allenamento","Workout day")}"><button data-cd="all" aria-pressed="${cDay==="all"}">${L("Tutti","All")}</button>${cds.map(d=>`<button data-cd="${d.id}" aria-pressed="${cDay===d.id}">${esc(d.name)}</button>`).join("")}</div>
+  <div class="tabs" role="tablist">${cTabs().map(([k,t])=>`<button role="tab" data-ct="${k}" aria-selected="${cTab===k}">${t}</button>`).join("")}</div>`}`+body;
 }
 function renderClientList(){
-  $("v-clients").innerHTML=`<div class="row chead"><h2 style="margin:0">${L("Atleti","Athletes")}</h2><button class="red fix" data-cimp="1">+ ${L("Aggiungi","Add")}</button></div>`+
-  (clients.map(c=>{const l=cSess(c);return `<button class="tile ath" data-copen="${c.id}"><span class="av">${esc(ini(c.name))}</span><span class="atxt"><b>${esc(c.name)}</b><span class="mut">${l.length} ${L("allenamenti","workouts")}${l[0]?" · "+L("ultimo ","last ")+dit(l[0].date):""}</span></span><span class="asp">${spark(weekCounts(l).map(w=>w.n))}</span><span class="mut" aria-hidden="true">›</span></button>`}).join("")||`<div class="card empty"><h3>${L("Nessun atleta","No athletes yet")}</h3><p class="mut">${L("Qui vedi gli allenamenti di un'altra persona, per esempio un cliente. Importa il suo backup: i tuoi dati non vengono toccati né mescolati.","Here you can see another person's workouts, such as a client. Import their backup: your own data is never touched or mixed in.")}</p><button class="red" data-cimp="1" style="width:100%">+ ${L("Importa un backup","Import a backup")}</button></div>`)+
+  $("v-clients").innerHTML=`<div class="row chead"><h2 style="margin:0">${L("Atleti","Athletes")}</h2></div>${clients.length?`<div class="two" style="margin-bottom:16px"><button class="red act" data-cnew="1">+ ${L("Nuovo atleta","New athlete")}</button><button class="act" data-cimp="1">${L("Importa backup","Import backup")}</button></div>`:""}`+
+  (clients.map(c=>{const l=cSess(c);return `<button class="tile ath" data-copen="${c.id}"><span class="av">${esc(ini(c.name))}</span><span class="atxt"><b>${esc(c.name)}</b><span class="mut">${c.blank?(c.plan?L("Scheda pronta","Plan ready"):L("Nessun dato","No data")):l.length+" "+L("allenamenti","workouts")+(l[0]?" · "+L("ultimo ","last ")+dit(l[0].date):"")}</span></span><span class="asp">${spark(weekCounts(l).map(w=>w.n))}</span><span class="mut" aria-hidden="true">›</span></button>`}).join("")||`<div class="card empty"><h3>${L("Nessun atleta","No athletes yet")}</h3><p class="mut">${L("Qui vedi gli allenamenti di un'altra persona, per esempio un cliente. Aggiungilo per preparargli una scheda, o importa il suo backup: i tuoi dati non vengono toccati né mescolati.","Here you can see another person's workouts, such as a client. Add them to prepare a plan, or import their backup: your own data is never touched or mixed in.")}</p><div class="stack"><button class="red" data-cnew="1">+ ${L("Nuovo atleta","New athlete")}</button><button data-cimp="1">${L("Importa un backup","Import a backup")}</button></div></div>`)+
   (clients.length>1?`<button class="linkbtn" data-cdelall="1">${L("Elimina tutti i dati importati","Delete all imported data")}</button>`:"");
+}
+const cur=()=>clients.find(x=>x.id===cOpen);
+function renderPlanFor(c){
+  $("v-clients").innerHTML=`<div class="row chead"><button class="fix" data-pback="1">← ${esc(c.name)}</button></div><h2>${L("Scheda per ","Plan for ")}${esc(c.name)}</h2><p class="mut">${L("Le modifiche si salvano da sole. Quando è pronta, inviala all'atleta.","Changes are saved automatically. When it's ready, send it to the athlete.")}</p>
+  <label class="mut">${L("Nome della scheda","Plan name")}<input id="cpname" maxlength="40" value="${esc(c.plan.name)}" style="margin:6px 0 16px"></label><div id="cplan" class="pled"></div>`;
+  const set=()=>{const x=cur();x.plan=planOf({...x.plan,at:today()});saveClients()};
+  $("cpname").onchange=ev=>{cur().plan.name=ev.target.value.trim();set()};
+  planEditor($("cplan"),()=>cur().plan,set,()=>`<div class="pbar"><button data-pback="1">${L("Fatto","Done")}</button><button class="red" data-psend="1">${L("Invia all'atleta","Send to athlete")}</button></div>`)(c.plan.days.length===1?c.plan.days[0].id:undefined);
+}
+async function sendPlan(c){
+  const p=c.plan;if(!p.days.some(d=>d.ex.length))return alert(L("La scheda è vuota: aggiungi almeno un esercizio.","The plan is empty: add at least one exercise."));
+  const slug=norm(p.name||c.name).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  // nel file c'è solo la scheda: niente allenamenti né nome dell'atleta tra i dati
+  await give("training-plan-"+(slug?slug+"-":"")+today()+".json",JSON.stringify({type:PTYPE,v:1,name:p.name,wk:p.wk,warm:p.warm,days:p.days.filter(d=>d.ex.length)},null,1),"application/json");
+  toast(L("L'atleta la apre da Scheda → Importa","The athlete opens it from Plan → Import"));
 }
 $("v-clients").onclick=ev=>{
   const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
@@ -639,8 +760,22 @@ $("v-clients").onclick=ev=>{
       cfg.cOk=true;saveCfg();
     }
     cTarget=null;$("cfile").click();return}
+  if(d.cnew){
+    const name=(prompt(L("Nome dell'atleta","Athlete's name"),"")||"").trim().slice(0,40);if(!name)return;
+    const same=clients.find(x=>x.name.toLowerCase()===name.toLowerCase());
+    if(same)toast(L("Atleta già presente","Athlete already exists"));
+    else{const old=clients;clients=[...clients,{id:uid(),name,at:today(),blank:true,plan:null,data:clean({v:1,days:[{id:uid(),name:"–",ex:[]}],sessions:[]})}];if(!saveClients()){clients=old;return}}
+    cOpen=same?same.id:clients[clients.length-1].id;cEdit=false;cDay="all";cEx="";cTab="plan";renderClients();scrollTo(0,0);return}
+  if(d.pnew){
+    const c=cur(),src=d.pnew==="cur"?c.data:d.pnew==="mine"?db:{days:[{id:uid(),name:L("Giorno A","Day A"),ex:[]}],wk:3,warm:[]};
+    c.plan=planOf({name:L("Scheda ","Plan ")+dit(today()).slice(3),days:src.days,wk:src.wk,warm:src.warm});if(!saveClients()){c.plan=null;return}
+    cEdit=true;renderClients();scrollTo(0,0);return}
+  if(d.pedit||d.pback){cEdit=!!d.pedit;cTab="plan";renderClients();scrollTo(0,0);return}
+  if(d.psend){sendPlan(cur());return}
+  if(d.pdel){const c=cur();if(!confirm(L("Eliminare la scheda preparata per "+c.name+"? I suoi dati restano.","Delete the plan prepared for "+c.name+"? Their data stays.")))return;
+    c.plan=null;saveClients();renderClients();return}
   if(d.cupd){cTarget=d.cupd;$("cfile").click();return}
-  if(d.copen){cOpen=d.copen;cDay="all";cEx="";cTab="sum";renderClients();scrollTo(0,0);return}
+  if(d.copen){cEdit=false;cOpen=d.copen;cDay="all";cEx="";cTab="sum";renderClients();scrollTo(0,0);return}
   if(d.cback){cOpen=null;renderClients();scrollTo(0,0);return}
   if(d.cd){cDay=d.cd;renderClients();return}
   if(d.ct){cTab=d.ct;renderClients();return}
@@ -656,16 +791,17 @@ $("cfile").onchange=async()=>{
   let data;try{data=clean(JSON.parse(await f.text()))}catch(e){return alert(L("File non valido.","Invalid file."))}
   const old=clients,t=cTarget;cTarget=null;
   let c=t&&clients.find(x=>x.id===t);
-  if(c){if(!confirm(L("Sostituire i dati di "+c.name+" con questo file?","Replace the data of "+c.name+" with this file?")))return;
-    clients=clients.map(x=>x===c?{...x,at:today(),data}:x)}
+  if(c){if(!c.blank&&!confirm(L("Sostituire i dati di "+c.name+" con questo file?","Replace the data of "+c.name+" with this file?")))return;
+    clients=clients.map(x=>x===c?{...x,at:today(),blank:false,data}:x)}
   else{
     let name=(prompt(L("Nome della persona","Name of the person"),f.name.replace(/\.json$/i,"").replace(/^training-backup-?/i,"").slice(0,40))||"").trim().slice(0,40);
     if(!name)return;
     const same=clients.find(x=>x.name.toLowerCase()===name.toLowerCase());
     if(same){if(!confirm(L(same.name+" è già presente: aggiornare i suoi dati?",same.name+" already exists: update its data?")))return;
-      clients=clients.map(x=>x===same?{...x,at:today(),data}:x);cOpen=same.id}
+      clients=clients.map(x=>x===same?{...x,at:today(),blank:false,data}:x);cOpen=same.id}
     else{c={id:uid(),name,at:today(),data};clients=[...clients,c];cOpen=c.id}
   }
+  cEdit=false;cTab="sum";
   if(!saveClients()){clients=old;return}
   cDay="all";cEx="";toast(L("Dati importati","Data imported"));show("clients");
 };
@@ -691,6 +827,7 @@ function records(){
   return out.reverse().slice(0,3);
 }
 function renderHome(){
+  if(day().old){date=today();dayId=nextDay()}
   const list=sorted(),d=day(),month=today().slice(0,7),n=list.filter(s=>s.date.startsWith(month)).length,l=list[0],wk=db.wk||3;
   const tops=list.flatMap(s=>Object.entries(s.ex).map(([k,x])=>({k,n:x.name,v:best(x)}))).filter(x=>x.v>=0).sort((a,b)=>b.v-a.v)[0];
   const prevD=list.find(s=>s.day===d.id);
@@ -713,7 +850,7 @@ function renderHome(){
 }
 $("v-home").onclick=ev=>{
   const o=ev.target.closest("[data-last]");
-  if(o){const s=db.sessions.find(s=>s.id===o.dataset.last);if(!s)return;if(!db.days.some(d=>d.id===s.day))return show("hist");date=s.date;dayId=s.day;return show("train")}
+  if(o){const s=db.sessions.find(s=>s.id===o.dataset.last);if(!s)return;date=s.date;dayId=s.day;return show("train")}
   const b=ev.target.closest("[data-go]");if(b)show(b.dataset.go);
 };
 
@@ -721,7 +858,7 @@ $("v-home").onclick=ev=>{
 if(lang==="en"){
   const EN={"Data allenamento":"Workout date","Riscaldamento":"Warm-up","Note della seduta":"Session notes","A fine allenamento: qualche minuto di stretching.":"After your workout: a few minutes of stretching.",
   "Progressi":"Progress","Scheda":"Plan","Atleti":"Athletes","Le modifiche si salvano da sole, o con il tasto Salva. Lo storico resta.":"Changes are saved automatically, or with the Save button. History is kept.","I dati stanno solo su questo telefono. Esporta un backup ogni tanto.":"Your data stays on this phone only. Export a backup now and then.",
-  "Esporta":"Export","Importa":"Import","Avvia":"Start","Azzera":"Reset","Allena":"Train","Storico":"History"};
+  "Importa una nuova scheda":"Import a new plan","Esporta":"Export","Importa":"Import","Avvia":"Start","Azzera":"Reset","Allena":"Train","Storico":"History"};
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
   while(w.nextNode()){const n=w.currentNode,k=n.textContent.trim();if(EN[k]&&n.parentNode.tagName!=="SCRIPT")n.textContent=n.textContent.replace(k,EN[k])}
   $("note").placeholder="How did it go?";$("psel").setAttribute("aria-label","Exercise");
@@ -730,7 +867,7 @@ document.documentElement.lang=lang;
 $("cog").setAttribute("aria-label",L("Impostazioni","Settings"));
 
 // ---------- impostazioni ----------
-const APP_VERSION="1.2.0";
+const APP_VERSION="1.3.0";
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(cfg))}catch(e){alert(L("Impossibile salvare le impostazioni.","Cannot save the settings."))}};
 function renderSettings(){
   const seg=(k,opts,cur)=>`<div class="filt" role="group">${opts.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${cur===v}">${t}</button>`).join("")}</div>`;

@@ -15,11 +15,20 @@ App web per registrare gli allenamenti in palestra. HTML, CSS e JavaScript puri,
 - Home con riepilogo della settimana, ultimo allenamento, record recenti e obiettivo di allenamenti a settimana
 - Storico con filtro per giorno di allenamento e grafici (frequenza, kcal, passi, km, allenamenti per settimana)
 - Grafico dei progressi e record per esercizio
-- Scheda modificabile dall'app
+- Scheda modificabile dall'app, con note per esercizio
+- Sezione Atleti per il personal trainer: vede gli allenamenti di un atleta e gli prepara una nuova scheda
+- Importazione di una nuova scheda senza toccare lo storico
 - Backup JSON (esporta/importa) ed esportazione CSV
 - Frequenza cardiaca in diretta da un sensore Bluetooth (fascia toracica, fascia da braccio o orologio che trasmette il battito), con zone e kcal stimate
 
 La scheda iniziale è solo un esempio: modificala dalla sezione Scheda.
+
+## Schede dal trainer all'atleta
+1. **Trainer:** *Atleti* → *Nuovo atleta* (o *Importa backup*) → *Scheda* → crea la scheda partendo da quella attuale dell'atleta, dalla propria o da zero.
+2. **Trainer:** *Invia all'atleta* crea un file `training-plan-….json` da mandare per esempio via chat o email. Contiene solo la scheda.
+3. **Atleta:** *Scheda* → *Importa una nuova scheda*. Cambia solo la scheda: gli allenamenti già registrati restano tutti.
+
+Gli esercizi con lo stesso nome vengono collegati a quelli già registrati, così "ultima volta" e grafici continuano; quelli con un nome diverso partono da zero. I giorni tolti dalla scheda restano visibili e modificabili nello Storico. Trainer e atleta devono avere entrambi la versione 1.3.0 o successiva.
 
 ## App Android
 Oltre alla versione web c'è un'app Android (stesso codice, dentro un guscio Capacitor) che legge da **Health Connect** kcal, passi, km e frequenza cardiaca scritti dall'app del tuo orologio (Mi Fitness, Zepp, Garmin Connect, Samsung Health, ecc.). Nella card *Attività* il tasto *Leggi dall'orologio* compila i campi; poi *Salva nella scheda* li usa come obiettivo. Nella Scheda puoi creare ed eliminare i giorni di allenamento. Serve Android 8 o superiore; su Android 13 e precedenti installa *Health Connect* dal Play Store. L'APK si scarica dalla sezione *Releases* (tag `latest`) e si compila con GitHub Actions; per ricompilarlo in locale: `npm ci && npm run sync` e poi `./gradlew assembleDebug` in `android/`.
