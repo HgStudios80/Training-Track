@@ -42,7 +42,7 @@ You need an https address, for example GitHub Pages (Settings → Pages → bran
 
 ## Data and privacy
 It stays in `localStorage`, on your device only: no account, server, ads or usage analytics. Clearing the browser data deletes it, so make a backup now and then. *Settings → Delete all data* erases everything at once.
-- [Privacy policy](privacypolicy.html) · [GDPR, Data Act, CRA compliance (IT)](docs/COMPLIANCE.md) · [Report a vulnerability](SECURITY.md)
+- [Privacy policy](privacypolicy.html) · [Terms of use](terms.html) · [Data breach procedure](docs/DATA-BREACH.md) · [GDPR, Data Act, CRA compliance (IT)](docs/COMPLIANCE.md) · [Report a vulnerability](SECURITY.md)
 - The Android app reads only 5 data types from Health Connect (steps, distance, active calories, heart rate, workouts), writes nothing and makes no cloud backup.
 - The Bluetooth permission is declared *neverForLocation*: from Android 12 the app does not ask for location.
 - In Athletes, only import another person's data with their explicit consent.
@@ -62,4 +62,4 @@ With the screen off or the app in the background the time stays correct, but the
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) · [Third-party licences](licenses.html)
