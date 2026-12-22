@@ -26,10 +26,7 @@ Valutazione aggiornata al 22 dicembre 2026. Non è una consulenza legale: se l'a
 - [Licenze open source](../licenses.html) dei componenti inclusi nell'APK. La build si ferma se una dipendenza npm diretta non è elencata.
 - [Procedura data breach](DATA-BREACH.md).
 - **Marketing**: nessuna comunicazione commerciale, quindi nessun consenso da raccogliere.
-- **Accordi sul trattamento (art. 28)**: nessun fornitore tratta per conto del progetto i dati inseriti nell'app, quindi nessun accordo necessario.
-
-## Ancora aperto
-- Aggiungere all'informativa e ai termini un'email di contatto privata: oggi c'è solo GitHub, che è pubblico.
+- **Accordi sul trattamento (art. 28)**: nessun fornitore tratta per conto del progetto i dati inseriti nell'app, quindi nessun accordo necessario per quelli. Le email ricevute passano da Gmail: con un uso commerciale va valutato un account Google Workspace, che prevede un accordo sul trattamento.
 
 ## Misure tecniche
 - Content Security Policy: nessuna connessione o risorsa da domini esterni.
