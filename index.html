@@ -169,8 +169,8 @@ details.cw .in{padding:0 16px 18px}details.cw .meta{margin-top:0}
 </style>
 <script>
 const SKEY="training-tracker-settings",ACCENTS={blue:["#1f6feb","Blu","Blue"],green:["#1a7f37","Verde","Green"],purple:["#8250df","Viola","Purple"],orange:["#c2570c","Arancione","Orange"],red:["#d1242f","Rosso","Red"],pink:["#bf3989","Rosa","Pink"],teal:["#0f7b8a","Turchese","Teal"]};
-let cfg={color:"blue",timer:"up",hcOk:false,cOk:false};
-try{const o=JSON.parse(localStorage.getItem(SKEY));if(o){if(ACCENTS[o.color])cfg.color=o.color;if(o.timer==="down")cfg.timer="down";cfg.hcOk=o.hcOk===true;cfg.cOk=o.cOk===true;cfg.hrOk=o.hrOk===true;
+let cfg={color:"blue",timer:"up",hcOk:false};
+try{const o=JSON.parse(localStorage.getItem(SKEY));if(o){if(ACCENTS[o.color])cfg.color=o.color;if(o.timer==="down")cfg.timer="down";cfg.hcOk=o.hcOk===true;cfg.hrOk=o.hrOk===true;
   const n=(v,a,b)=>{v=Math.round(Number(v));return v>=a&&v<=b?v:0};cfg.age=n(o.age,10,100);cfg.kg=n(o.kg,30,250);cfg.hrmax=n(o.hrmax,100,230);if(o.sex==="m"||o.sex==="f")cfg.sex=o.sex;
   if(o.hrDev&&typeof o.hrDev.id==="string")cfg.hrDev={id:o.hrDev.id.slice(0,64),name:String(o.hrDev.name||"").slice(0,40)}}}catch(e){}
 document.documentElement.style.setProperty("--red",ACCENTS[cfg.color][0]);
@@ -736,7 +736,7 @@ const CKEY="training-tracker-clients";
 const planOf=p=>{const d=clean({v:1,plan:p.name,days:p.days,wk:p.wk,warm:p.warm,sessions:[]});return{name:d.plan,at:String(p.at||today()).slice(0,10),days:d.days,wk:d.wk,warm:d.warm}};
 let cEdit=false;
 let clients=[],cOpen=null,cDay="all",cEx="",cTarget=null,cTab="sum";
-try{const r=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(r))for(const c of r){try{clients.push({id:String(c.id).replace(/[^\w-]/g,""),name:String(c.name).slice(0,40),at:String(c.at).slice(0,10),blank:c.blank===true,plan:c.plan?planOf(c.plan):null,data:clean(c.data)})}catch(e){}}}catch(e){}
+try{const r=JSON.parse(localStorage.getItem(CKEY));if(Array.isArray(r))for(const c of r){try{clients.push({id:String(c.id).replace(/[^\w-]/g,""),name:String(c.name).slice(0,40),at:String(c.at).slice(0,10),blank:c.blank===true,consent:/^\d{4}-\d\d-\d\d$/.test(c.consent)?c.consent:"",plan:c.plan?planOf(c.plan):null,data:clean(c.data)})}catch(e){}}}catch(e){}
 function saveClients(){
   try{localStorage.setItem(CKEY,JSON.stringify(clients));return true}
   catch(e){alert(L("Impossibile salvare questi dati su questo browser: spazio insufficiente.","Cannot save this data in this browser: not enough space."));return false}
@@ -772,7 +772,7 @@ function renderClients(){
       +(c.blank?"":`<h2>${L("Scheda attuale dell'atleta","Athlete's current plan")}</h2>`+c.data.days.map(d=>`<div class="card"><h3>${esc(d.name)}</h3>${d.ex.map(e=>`<div class="line"><span>${esc(e.name)}</span><span class="mut">${e.sets}×${esc(e.reps)}${e.side?" "+L("a lato","per side"):""} · ${e.rest}s</span></div>`).join("")||`<p class="mut">–</p>`}</div>`).join(""));
   }
   $("v-clients").innerHTML=`<div class="row chead"><button class="fix" data-cback="1">← ${L("Atleti","Athletes")}</button><details class="menu fix"><summary aria-label="${L("Altre azioni","More actions")}">⋯</summary><div class="menubox"><button data-cupd="${c.id}">${c.blank?L("Importa il suo backup","Import their backup"):L("Aggiorna con nuovo file","Update from new file")}</button><button data-cdel="${c.id}">${L("Elimina questi dati","Delete this data")}</button></div></details></div>
-  <div class="ahead"><span class="av">${esc(ini(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="mut">${c.blank?L("Nessun allenamento importato","No workouts imported yet"):L("Sola lettura · importato il ","Read-only · imported on ")+esc(dit(c.at))+" · "+kb(c)+" KB"}</p></div></div>
+  <div class="ahead"><span class="av">${esc(ini(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="mut">${c.blank?L("Nessun allenamento importato","No workouts imported yet"):L("Sola lettura · importato il ","Read-only · imported on ")+esc(dit(c.at))+" · "+kb(c)+" KB"+(c.consent?" · "+L("consenso confermato il ","consent confirmed on ")+esc(dit(c.consent)):"")}</p></div></div>
   ${c.blank?"":`<div class="stats"><div class="card"><b>${list.filter(s=>s.date.startsWith(month)).length}</b><span class="mut">${L("questo mese","this month")}</span></div><div class="card"><b>${list.length}</b><span class="mut">${L("in totale","in total")}</span></div><div class="card"><b>${list[0]?dit(list[0].date).slice(0,5):"–"}</b><span class="mut">${L("ultimo","last")}</span></div></div>
   <div class="filt" role="group" aria-label="${L("Giorno di allenamento","Workout day")}"><button data-cd="all" aria-pressed="${cDay==="all"}">${L("Tutti","All")}</button>${cds.map(d=>`<button data-cd="${d.id}" aria-pressed="${cDay===d.id}">${esc(d.name)}</button>`).join("")}</div>
   <div class="tabs" role="tablist">${cTabs().map(([k,t])=>`<button role="tab" data-ct="${k}" aria-selected="${cTab===k}">${t}</button>`).join("")}</div>`}`+body;
@@ -797,13 +797,12 @@ async function sendPlan(c){
   await give("training-plan-"+(slug?slug+"-":"")+today()+".json",JSON.stringify({type:PTYPE,v:1,name:p.name,wk:p.wk,warm:p.warm,days:p.days.filter(d=>d.ex.length)},null,1),"application/json");
   toast(L("L'atleta la apre da Scheda → Importa","The athlete opens it from Plan → Import"));
 }
+// dati sanitari di terzi: serve il consenso esplicito di ogni persona (GDPR art. 9), chiesto per ciascuna e mai "una volta per tutte"
+const askConsent=n=>confirm((n?n+"\n\n":"")+L("Stai per importare gli allenamenti di un'altra persona, che possono contenere dati sulla salute (es. frequenza cardiaca). Fallo solo se quella persona ti ha dato il suo consenso esplicito e ti ha mandato lei il file. I dati restano solo su questo telefono e puoi eliminarli quando vuoi. Hai il suo consenso?","You are about to import another person's workouts, which may include health data (e.g. heart rate). Only do this if that person has given you their explicit consent and sent you the file themselves. The data stays on this phone only and you can delete it at any time. Do you have their consent?"));
 $("v-clients").onclick=ev=>{
   const b=ev.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.cimp){
-    if(!cfg.cOk){ // dati sanitari di terzi: serve il consenso esplicito della persona (GDPR art. 9)
-      if(!confirm(L("Stai per importare gli allenamenti di un'altra persona, che possono contenere dati sulla salute (es. frequenza cardiaca). Fallo solo se quella persona ti ha dato il suo consenso esplicito e ti ha mandato lei il file. I dati restano solo su questo telefono e puoi eliminarli quando vuoi. Hai il suo consenso?","You are about to import another person's workouts, which may include health data (e.g. heart rate). Only do this if that person has given you their explicit consent and sent you the file themselves. The data stays on this phone only and you can delete it at any time. Do you have their consent?")))return;
-      cfg.cOk=true;saveCfg();
-    }
+    if(!askConsent())return;
     cTarget=null;$("cfile").click();return}
   if(d.cnew){
     const name=(prompt(L("Nome dell'atleta","Athlete's name"),"")||"").trim().slice(0,40);if(!name)return;
@@ -819,7 +818,7 @@ $("v-clients").onclick=ev=>{
   if(d.psend){sendPlan(cur());return}
   if(d.pdel){const c=cur();if(!confirm(L("Eliminare la scheda preparata per "+c.name+"? I suoi dati restano.","Delete the plan prepared for "+c.name+"? Their data stays.")))return;
     c.plan=null;saveClients();renderClients();return}
-  if(d.cupd){cTarget=d.cupd;$("cfile").click();return}
+  if(d.cupd){const c=clients.find(x=>x.id===d.cupd);if(!c||!c.consent&&!askConsent(c.name))return;cTarget=d.cupd;$("cfile").click();return}
   if(d.copen){cEdit=false;cOpen=d.copen;cDay="all";cEx="";cTab="sum";renderClients();scrollTo(0,0);return}
   if(d.cback){cOpen=null;renderClients();scrollTo(0,0);return}
   if(d.cd){cDay=d.cd;renderClients();return}
@@ -838,14 +837,14 @@ $("cfile").onchange=async()=>{
   const old=clients,t=cTarget;cTarget=null;
   let c=t&&clients.find(x=>x.id===t);
   if(c){if(!c.blank&&!confirm(L("Sostituire i dati di "+c.name+" con questo file?","Replace the data of "+c.name+" with this file?")))return;
-    clients=clients.map(x=>x===c?{...x,at:today(),blank:false,data}:x)}
+    clients=clients.map(x=>x===c?{...x,at:today(),consent:x.consent||today(),blank:false,data}:x)}
   else{
     let name=(prompt(L("Nome della persona","Name of the person"),f.name.replace(/\.json$/i,"").replace(/^training-backup-?/i,"").slice(0,40))||"").trim().slice(0,40);
     if(!name)return;
     const same=clients.find(x=>x.name.toLowerCase()===name.toLowerCase());
     if(same){if(!confirm(L(same.name+" è già presente: aggiornare i suoi dati?",same.name+" already exists: update its data?")))return;
-      clients=clients.map(x=>x===same?{...x,at:today(),blank:false,data}:x);cOpen=same.id}
-    else{c={id:uid(),name,at:today(),data};clients=[...clients,c];cOpen=c.id}
+      clients=clients.map(x=>x===same?{...x,at:today(),consent:x.consent||today(),blank:false,data}:x);cOpen=same.id}
+    else{c={id:uid(),name,at:today(),consent:today(),data};clients=[...clients,c];cOpen=c.id}
   }
   cEdit=false;cTab="sum";
   if(!saveClients()){clients=old;return}
@@ -919,7 +918,7 @@ document.documentElement.lang=lang;
 $("cog").setAttribute("aria-label",L("Impostazioni","Settings"));
 
 // ---------- impostazioni ----------
-const APP_VERSION="1.3.1";
+const APP_VERSION="1.3.2";
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(cfg))}catch(e){alert(L("Impossibile salvare le impostazioni.","Cannot save the settings."))}};
 function renderSettings(){
   const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${cur===v}">${t}</button>`).join("")}</div>`;
@@ -934,7 +933,7 @@ function renderSettings(){
   <p class="mut">${L("Zone: 1 sotto il 60% della FC max, 2 fino al 70%, 3 fino all'80%, 4 fino al 90%, 5 oltre. Se non la conosci, la FC max è stimata dall'età (208 − 0,7 × età). Le kcal sono una stima indicativa.","Zones: 1 below 60% of max HR, 2 up to 70%, 3 up to 80%, 4 up to 90%, 5 above. If you don't know it, max HR is estimated from age (208 − 0.7 × age). Calories are a rough estimate.")}</p>
   ${cfg.hrDev?`<div class="row" style="margin-top:10px"><span class="mut">${L("Ultimo sensore: ","Last sensor: ")}${esc(cfg.hrDev.name||"–")}</span><button class="fix" data-forget="1">${L("Dimentica","Forget")}</button></div>`:""}</div>
   <div class="card"><h3>${L("Privacy e dati","Privacy and data")}</h3><p class="mut">${L("Tutti i dati restano su questo dispositivo: niente account, server, pubblicità o statistiche d'uso. Non è un dispositivo medico.","All data stays on this device: no account, server, ads or usage analytics. This is not a medical device.")}</p>
-  <div class="row" style="flex-wrap:wrap"><a href="privacypolicy.html" data-pp="1" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${L("Informativa privacy","Privacy policy")}</a></div>
+  <div class="row" style="flex-wrap:wrap"><a href="privacypolicy.html" data-pp="1" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${L("Informativa privacy","Privacy policy")}</a>${[["terms.html",L("Termini d'uso","Terms of use")],["licenses.html",L("Licenze open source","Open source licences")]].map(([u,t])=>`<a href="${u}" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${t}</a>`).join("")}</div>
   <button class="danger" data-wipe="1" style="width:100%;margin-top:16px">${L("Elimina tutti i dati","Delete all data")}</button></div>
   <div class="card"><h3>${L("Versione","Version")}</h3><p class="mut">Training Tracker ${APP_VERSION}</p></div>`;
 }

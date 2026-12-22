@@ -14,7 +14,7 @@ android {
         applicationId "app.trainingtrack"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode Integer.parseInt(System.getenv("APP_VERSION_CODE") ?: "1")
-        versionName "1.3.1"
+        versionName "1.3.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
