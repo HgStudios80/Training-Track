@@ -18,7 +18,7 @@
 :root{color-scheme:dark;--bg:#0d0d0f;--card:#17171b;--field:#222228;--line:#303038;--ink:#f2f2f4;--mut:#9b9ba6;--red:#1f6feb;--ok:#3fbf72}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,-apple-system,sans-serif;padding-bottom:calc(330px + env(safe-area-inset-bottom))}
-h1,h2,h3{margin:0;line-height:1.15}h1{font-size:24px}h1 b{color:var(--red)}h2{font-size:19px;margin:18px 0 10px}h3{font-size:17px}
+h1,h2,h3{margin:0;line-height:1.15}h1{font-size:24px}h1 b{color:var(--red)}h2{font-size:21px;margin:22px 0 14px}h3{font-size:17px}
 button,input,select{font:inherit;color:inherit}
 input,select{width:100%;height:46px;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px}
 button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--field);padding:0 14px;font-weight:600;cursor:pointer;touch-action:manipulation}
@@ -27,7 +27,7 @@ button.red{background:var(--red);border-color:var(--red);color:#fff}
 header,main{max-width:640px;margin:0 auto;padding:0 14px}
 header{padding-top:calc(14px + env(safe-area-inset-top))}
 [hidden]{display:none!important}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-bottom:18px}.card>p:last-child{margin-bottom:0}
 .card.done{border-color:var(--ok)}
 .mut{color:var(--mut);font-size:13px}
 .row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>.fix{flex:none}
@@ -96,10 +96,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two b{display:block;font-size:30px;color:var(--red)}
 .back{margin:12px 0 0}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;margin:10px 0}.wk .mut{font-size:12px}
-.dot{width:22px;height:22px;border-radius:50%;margin:4px auto 0;border:2px solid var(--line)}.dot.on{background:var(--red);border-color:var(--red)}.dot.today{border-color:var(--ink)}
+
 .meter{height:8px;border-radius:4px;background:var(--field);overflow:hidden}.meter i{display:block;height:100%;background:var(--red)}.meter i.ok{background:var(--ok)}
-.rec{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:15px}
-.hello{margin:14px 0 0}
 .swatches{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}.sw{width:46px;height:46px;border-radius:50%;padding:0;border:3px solid transparent}.sw[aria-pressed=true]{border-color:var(--ink)}
 #cog{font-size:22px;padding:0 12px}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--field);border:1px solid var(--line);padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}#toast.show{opacity:1}.hello::first-letter{text-transform:uppercase}
@@ -135,6 +133,35 @@ label.mut input,label.mut select{color:var(--ink)}
 #exs .tick{min-height:52px;border-radius:12px;font-size:20px;color:var(--mut)}#exs .tick[aria-pressed=true]{color:#06140b}#exs .tick.pop{animation:pop .25s ease-out}
 @media(max-width:370px){#exs .set{grid-template-columns:14px repeat(var(--n),minmax(0,1fr)) 46px;gap:6px;padding:8px 6px}#exs .set input{font-size:17px}}
 #act .acts{gap:16px 12px;margin-top:14px}#act button{min-height:48px}
+/* home */
+.hello{margin:20px 0 12px;font-size:14px}
+#v-home .card,#v-home .tile{padding:18px 16px;margin-bottom:18px;border-radius:18px}
+#v-home .tile.main{padding:22px 18px 18px}#v-home .tile.main h2{font-size:30px;margin:6px 0 0}
+.tile.main .meta span{background:rgba(255,255,255,.16);color:#fff}
+.tile.main .meter{background:rgba(255,255,255,.22);margin-top:16px}.tile.main .meter i{background:#fff}
+.cta{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:18px;border-radius:12px;background:#fff;color:#0a2450;font-size:17px;font-weight:700}
+.cnt.ok{background:var(--ok);color:#06140b}
+#v-home .wk{gap:6px;margin:16px 0}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid transparent}
+.wd i{width:26px;height:26px;border-radius:9px;background:var(--field);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:700;color:#06140b}
+.wd.on{background:rgba(63,191,114,.14)}.wd.on i{background:var(--ok)}.wd.today{border-color:var(--red)}.wd.today .mut{color:var(--ink)}
+.line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.035);font-size:15px}.xh+.line,.meta+.line{margin-top:14px}
+.line b{flex:none;font-variant-numeric:tabular-nums}.line .mut{display:block;margin-top:2px}.up{color:var(--ok);font-weight:700;font-size:13px;margin-left:6px}.up.down{color:var(--mut)}.stats b{font-size:21px;font-variant-numeric:tabular-nums}h3+.line{margin-top:14px}
+#v-home .two .tile{display:flex;flex-direction:column}#v-home .two h2{font-size:16px;margin:0 0 10px}#v-home .two b{line-height:1.1;margin-bottom:4px}#v-home .two svg{margin-top:auto!important;padding-top:12px}
+/* storico, progressi, impostazioni */
+.filt{gap:10px;margin:14px 0 18px}.card .filt{margin:14px 0 0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;margin-top:14px;border-radius:12px;background:var(--field)}
+.seg button{border:0;background:transparent;padding:0 4px;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.big{margin:14px 0 0;font-size:30px;font-weight:800;line-height:1.1;color:var(--red);font-variant-numeric:tabular-nums}.big .mut{font-weight:400}
+.big+svg,.xh+svg{margin-top:16px}.axis{display:flex;justify-content:space-between;margin:8px 0 0}
+details.cw,#v-clients .card.cw{padding:0}details.cw summary{padding:16px;min-height:60px;list-style:none}details.cw summary::-webkit-details-marker{display:none}
+details.cw .in{padding:0 16px 18px}details.cw .meta{margin-top:0}
+.ex{border:0;margin-top:10px;padding:12px;border-radius:14px;background:rgba(255,255,255,.035)}.ex .chips{margin:10px 0 0}
+.ex .chip{font-weight:600}.in .row{gap:12px;margin-top:16px}.in .row button{min-height:48px}
+.danger{color:#ff7b81}
+#v-prog select{height:52px;font-weight:600;margin-bottom:18px;border-radius:12px}#v-prog .stats,#v-hist .stats{margin-bottom:18px}
+#v-settings .swatches{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}#v-settings .sw{width:100%;height:auto;min-height:0;aspect-ratio:1;max-width:50px}
+#v-settings .row{gap:12px;margin-top:16px!important}#v-settings label input,#v-settings label select{margin-top:6px;height:52px;border-radius:12px}#v-settings [data-wipe]{min-height:48px}
 /* schede per atleti */
 .two>button.act{min-height:52px}.stack{display:flex;flex-direction:column;gap:12px;margin-top:14px}
 .draft{border-color:var(--red)}
@@ -509,14 +536,33 @@ function weekCounts(list){
   for(const s of list){const o=out.find(o=>o.w===isoD(monOf(s.date)));if(o)o.n++}
   return out;
 }
+function lineBody(pts,unit){ // ultimo valore, linea (da due punti in su) e date
+  const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),x=i=>12+i*296/(pts.length-1),y=v=>hi===lo?60:108-(v-lo)/(hi-lo)*96,z=pts[pts.length-1];
+  return `<p class="big">${z.v} ${esc(unit)} <span class="mut">${L("ultimo","latest")} · ${dit(z.d).slice(0,5)}</span></p>`+(pts.length<2?`<p class="mut">${L("Il grafico compare dal secondo allenamento con questo dato.","The chart appears from the second workout with this data.")}</p>`:
+  `<svg viewBox="0 0 320 120" aria-hidden="true"><polyline fill="none" style="stroke:var(--red)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>${pts.length>40?"":pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#f2f2f4"/>`).join("")}</svg><p class="mut axis"><span>${dit(pts[0].d)}</span><span>${dit(z.d)}</span></p>`);
+}
+// un solo grafico per i dati di attività, con la scelta del dato
+let met="kcal";
+function trendCard(list){
+  const asc=list.slice().reverse(),M={hrAvg:[L("FC","HR"),"bpm"],kcal:["Kcal","kcal"],steps:[L("Passi","Steps"),L("passi","steps")],km:["Km","km"]};
+  const ser=k=>asc.filter(s=>s.act&&s.act[k]&&num(s.act[k])!=null).map(s=>({d:s.date,v:num(s.act[k])}));
+  const ks=Object.keys(M).filter(k=>ser(k).length);if(!ks.length)return"";const k=ks.includes(met)?met:ks[0],p=ser(k);
+  return `<div class="card"><div class="xh"><h3>${L("Andamento","Trend")}</h3><span class="cnt">max ${Math.max(...p.map(q=>q.v))}</span></div>${ks.length>1?`<div class="seg" role="group" aria-label="${L("Dato","Metric")}">${ks.map(q=>`<button data-met="${q}" aria-pressed="${q===k}">${M[q][0]}</button>`).join("")}</div>`:""}${lineBody(p,M[k][1])}</div>`;
+}
+// scheda di un allenamento passato: uguale nello Storico e nella pagina dell'atleta
+function sessCard(s,foot=""){
+  const rows=Object.values(s.ex).filter(x=>x.sets.some(filled)),al=actLine(s);
+  return `<details class="card cw"><summary><span><b>${dit(s.date)}</b> · ${esc(s.dayName)}</span><span class="cnt">${rows.length} ${rows.length===1?L("esercizio","exercise"):L("esercizi","exercises")}</span></summary><div class="in">${al?`<div class="meta">${al.split(" · ").map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}${rows.map(x=>{const bw=best(x);return `<div class="ex"><div class="exh"><b>${esc(x.name)}</b>${bw>=0?`<span class="top">${bw} kg</span>`:""}</div><div class="chips">${x.sets.filter(filled).map(r=>`<span class="chip">${esc((x.side?(r.a||"–")+"/"+(r.b||"–"):r.a||"–")+" kg × "+(r.r||"–")+(x.timed?" s":""))}</span>`).join("")}</div></div>`}).join("")}${s.note?`<p class="xn">${esc(s.note)}</p>`:""}${foot}</div></details>`;
+}
+const statRow=a=>`<div class="stats">${a.map(([v,t])=>`<div class="card"><b>${esc(v)}</b><span class="mut">${esc(t)}</span></div>`).join("")}</div>`;
 function lineChart(pts,label,unit){
   if(!pts.length)return"";
-  const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),x=i=>pts.length<2?160:12+i*296/(pts.length-1),y=v=>hi===lo?60:108-(v-lo)/(hi-lo)*96;
-  return `<div class="card"><p class="mut">${esc(label)}</p><p><b style="color:var(--red);font-size:24px">${pts[pts.length-1].v} ${esc(unit)}</b> <span class="mut">${L("ultimo","latest")} · max ${hi}</span></p><svg viewBox="0 0 320 120" role="img" aria-label="${esc(label)}"><polyline fill="none" style="stroke:var(--red)" stroke-width="3" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#f2f2f4"/>`).join("")}</svg><p class="mut">${dit(pts[0].d)} → ${dit(pts[pts.length-1].d)}</p></div>`;
+  const hi=Math.max(...pts.map(p=>p.v));
+  return `<div class="card"><div class="xh"><h3>${esc(label)}</h3><span class="cnt">max ${hi}</span></div>${lineBody(pts,unit)}</div>`;
 }
 function barChart(wc,label){
   const mx=Math.max(1,...wc.map(w=>w.n)),bw=28;
-  return `<div class="card"><p class="mut">${esc(label)}</p><svg class="bars" viewBox="0 0 320 120" role="img" aria-label="${esc(label)}">${wc.map((w,i)=>{const h=w.n/mx*76,x=8+i*39.5;return `<rect x="${x}" y="${92-h}" width="${bw}" height="${h}" rx="4" style="fill:var(--red)"/><text class="n" x="${x+bw/2}" y="${88-h}">${w.n||""}</text><text x="${x+bw/2}" y="108">${w.w.slice(8)}/${w.w.slice(5,7)}</text>`}).join("")}</svg></div>`;
+  return `<div class="card"><div class="xh"><h3>${esc(label)}</h3></div><svg class="bars" viewBox="0 0 320 120" role="img" aria-label="${esc(label)}">${wc.map((w,i)=>{const h=w.n/mx*76,x=8+i*39.5;return `<rect x="${x}" y="${92-h}" width="${bw}" height="${h}" rx="4" style="fill:var(--red)"/><text class="n" x="${x+bw/2}" y="${88-h}">${w.n||""}</text><text x="${x+bw/2}" y="108">${w.w.slice(8)}/${w.w.slice(5,7)}</text>`}).join("")}</svg></div>`;
 }
 const actLine=s=>{const a=s.act||{},p=[];
   if(a.hrAvg||a.hrMax)p.push(L("FC ","HR ")+(a.hrAvg||"–")+"/"+(a.hrMax||"–"));
@@ -524,15 +570,15 @@ const actLine=s=>{const a=s.act||{},p=[];
   return p.join(" · ")};
 function renderHist(){
   const hds=allDays(db);if(histDay!=="all"&&!hds.some(d=>d.id===histDay))histDay="all";
-  const list=histList(),month=today().slice(0,7),asc=list.slice().reverse();
-  const ser=(k)=>asc.filter(s=>s.act&&num(s.act[k])!=null&&s.act[k]!=="").map(s=>({d:s.date,v:num(s.act[k])}));
+  const list=histList(),month=today().slice(0,7);
   $("v-hist").innerHTML=`<h2>${L("Storico","History")}</h2>
   <div class="filt" role="group" aria-label="${L("Giorno di allenamento","Workout day")}"><button data-hd="all" aria-pressed="${histDay==="all"}">${L("Tutti","All")}</button>${hds.map(d=>`<button data-hd="${d.id}" aria-pressed="${histDay===d.id}">${esc(d.name)}</button>`).join("")}</div>
-  <p class="mut">${list.filter(s=>s.date.startsWith(month)).length} ${L("allenamenti questo mese","workout(s) this month")} · ${list.length} ${L("in totale","in total")}</p>`+
-  (list.length?barChart(weekCounts(list),L("Allenamenti per settimana (da lunedì)","Workouts per week (from Monday)"))+lineChart(ser("hrAvg"),L("FC media","Avg HR"),"bpm")+lineChart(ser("kcal"),L("Kcal bruciate","Calories burned"),"kcal")+lineChart(ser("steps"),L("Passi","Steps"),L("passi","steps"))+lineChart(ser("km"),L("Distanza","Distance"),"km"):"")+
-  (list.map(s=>{const rows=Object.values(s.ex).filter(x=>x.sets.some(filled));return `<details class="card"><summary>${dit(s.date)} · ${esc(s.dayName)}</summary>${actLine(s)?`<p class="mut">${esc(actLine(s))}</p>`:""}${rows.length?`<table>${rows.map(x=>`<tr><th>${esc(x.name)}</th><td>${x.sets.filter(filled).map(r=>esc((x.side?(r.a||"–")+"/"+(r.b||"–"):r.a||"–")+" kg × "+(r.r||"–")+(x.timed?" s":""))).join("<br>")}</td></tr>`).join("")}</table>`:""}${s.note?`<p class="mut">${esc(s.note)}</p>`:""}<div class="row"><button data-open="${s.id}">${L("Modifica","Edit")}</button><button data-del="${s.id}">${L("Elimina","Delete")}</button></div></details>`}).join("")||`<p class="mut">${histDay==="all"?L("Ancora nessun allenamento registrato.","No workouts logged yet."):L("Nessun allenamento per questo giorno.","No workouts for this day.")}</p>`);
+  ${list.length?statRow([[list.filter(s=>s.date.startsWith(month)).length,L("questo mese","this month")],[list.length,L("in totale","in total")],[dit(list[0].date).slice(0,5),L("ultimo","last")]]):""}`+
+  (list.length?barChart(weekCounts(list),L("Allenamenti per settimana","Workouts per week"))+trendCard(list)+`<h2>${L("Allenamenti","Workouts")}</h2>`:"")+
+  (list.map(s=>sessCard(s,`<div class="row"><button data-open="${s.id}">${L("Modifica","Edit")}</button><button class="danger" data-del="${s.id}">${L("Elimina","Delete")}</button></div>`)).join("")||`<div class="card empty"><h3>${L("Ancora niente qui","Nothing here yet")}</h3><p class="mut">${histDay==="all"?L("Ancora nessun allenamento registrato.","No workouts logged yet."):L("Nessun allenamento per questo giorno.","No workouts for this day.")}</p></div>`);
 }
 $("v-hist").onclick=ev=>{
+  const mt=ev.target.closest("[data-met]");if(mt){const y=scrollY;met=mt.dataset.met;renderHist();scrollTo(0,y);return}
   const f=ev.target.closest("[data-hd]");if(f){histDay=f.dataset.hd;return renderHist()}
   const o=ev.target.dataset.open,x=ev.target.dataset.del;
   if(o){const s=db.sessions.find(s=>s.id===o);date=s.date;dayId=s.day;show("train")}
@@ -550,9 +596,10 @@ function renderProg(){
 }
 function draw(){
   const k=$("psel").value,pts=sorted().reverse().filter(s=>s.ex[k]).map(s=>({d:s.date,v:best(s.ex[k])})).filter(p=>p.v>=0);
-  if(!pts.length){$("prog").innerHTML=`<p class="mut">${L("Inserisci i pesi di questo esercizio per vedere l'andamento.","Enter weights for this exercise to see your progress.")}</p>`;return}
-  const vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),x=i=>pts.length<2?160:12+i*296/(pts.length-1),y=v=>hi===lo?60:108-(v-lo)/(hi-lo)*96;
-  $("prog").innerHTML=`<div class="card"><p><b style="color:var(--red);font-size:28px">${hi} kg</b> <span class="mut">${L("record","personal best")}</span></p><svg viewBox="0 0 320 120" role="img" aria-label="${L("Peso massimo per seduta","Top weight per session")}"><polyline fill="none" style="stroke:var(--red)" stroke-width="3" points="${pts.map((p,i)=>x(i)+","+y(p.v)).join(" ")}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="#f2f2f4"/>`).join("")}</svg><table>${pts.slice().reverse().slice(0,20).map(p=>`<tr><td>${dit(p.d)}</td><td>${p.v} kg</td></tr>`).join("")}</table></div>`;
+  if(!pts.length){$("prog").innerHTML=`<div class="card empty"><h3>${L("Nessun peso ancora","No weights yet")}</h3><p class="mut">${L("Inserisci i pesi di questo esercizio per vedere l'andamento.","Enter weights for this exercise to see your progress.")}</p></div>`;return}
+  const hi=Math.max(...pts.map(p=>p.v)),df=(a,b)=>Math.round((a-b)*10)/10,sg=n=>n>0?"+"+n:""+n,last=pts[pts.length-1].v;
+  $("prog").innerHTML=statRow([[hi+" kg",L("record","best")],[last+" kg",L("ultimo","latest")],[sg(df(last,pts[0].v))+" kg",L("dall'inizio","since start")]])+lineChart(pts,L("Carico massimo","Top weight"),"kg")+
+  `<div class="card"><h3>${L("Ultime sedute","Latest sessions")}</h3>${pts.map((p,i)=>({...p,g:i?df(p.v,pts[i-1].v):0})).reverse().slice(0,20).map(p=>`<div class="line"><span>${dit(p.d)}</span><b>${p.v} kg${p.g?`<span class="${p.g>0?"up":"up down"}">${sg(p.g)}</span>`:""}</b></div>`).join("")}</div>`;
 }
 $("psel").onchange=draw;
 
@@ -706,25 +753,23 @@ function renderClients(){
   if(c.blank)cTab="plan";
   if(cDay!=="all"&&!cds.some(d=>d.id===cDay))cDay="all";
   const list=all.filter(s=>cDay==="all"||s.day===cDay),asc=list.slice().reverse(),month=today().slice(0,7);
-  const ser=k=>asc.filter(s=>s.act&&num(s.act[k])!=null&&s.act[k]!=="").map(s=>({d:s.date,v:num(s.act[k])}));
   const exs=new Map();for(const s of all)for(const[k,x]of Object.entries(s.ex))if(x.sets.some(filled))exs.set(k,x.name);
   if(!exs.has(cEx))cEx=exs.size?[...exs.keys()][0]:"";
   const pts=cEx?asc.filter(s=>s.ex[cEx]).map(s=>({d:s.date,v:best(s.ex[cEx])})).filter(p=>p.v>=0):[];
   if(!cTabs().some(t=>t[0]===cTab))cTab="sum";
   let body="";
   if(cTab==="sum"){
-    body=list.length?barChart(weekCounts(list),L("Allenamenti per settimana (da lunedì)","Workouts per week (from Monday)"))+lineChart(ser("hrAvg"),L("FC media","Avg HR"),"bpm")+lineChart(ser("kcal"),L("Kcal bruciate","Calories burned"),"kcal")+lineChart(ser("steps"),L("Passi","Steps"),L("passi","steps"))+lineChart(ser("km"),L("Distanza","Distance"),"km"):`<p class="mut">${L("Nessun allenamento registrato.","No workouts logged.")}</p>`;
+    body=list.length?barChart(weekCounts(list),L("Allenamenti per settimana","Workouts per week"))+trendCard(list):`<p class="mut">${L("Nessun allenamento registrato.","No workouts logged.")}</p>`;
   }else if(cTab==="wk"){
-    body=list.map(s=>{const rows=Object.values(s.ex).filter(x=>x.sets.some(filled));
-      return `<details class="card cw"><summary><span><b>${dit(s.date)}</b> · ${esc(s.dayName)}</span><span class="pill">${rows.length} ${rows.length===1?L("esercizio","exercise"):L("esercizi","exercises")}</span></summary>${actLine(s)?`<p class="mut">${esc(actLine(s))}</p>`:""}${rows.map(x=>{const bw=best(x);return `<div class="ex"><div class="exh"><b>${esc(x.name)}</b>${bw>=0?`<span class="top">${bw} kg</span>`:""}</div><div class="chips">${x.sets.filter(filled).map(r=>`<span class="chip">${esc((x.side?(r.a||"–")+"/"+(r.b||"–"):r.a||"–")+" kg × "+(r.r||"–")+(x.timed?" s":""))}</span>`).join("")}</div></div>`}).join("")}${s.note?`<p class="mut">${esc(s.note)}</p>`:""}</details>`}).join("")||`<p class="mut">${L("Nessun allenamento registrato.","No workouts logged.")}</p>`;
+    body=list.map(s=>sessCard(s)).join("")||`<p class="mut">${L("Nessun allenamento registrato.","No workouts logged.")}</p>`;
   }else if(cTab==="prog"){
     const recs=[...exs].map(([k,n])=>({n,v:Math.max(-1,...all.filter(s=>s.ex[k]).map(s=>best(s.ex[k])))})).filter(r=>r.v>=0).sort((a,b)=>b.v-a.v);
-    body=exs.size?`<div class="card"><h3>${L("Progressi per esercizio","Progress by exercise")}</h3><select data-cex aria-label="${L("Esercizio","Exercise")}">${[...exs].map(([k,n])=>`<option value="${esc(k)}" ${k===cEx?"selected":""}>${esc(n)}</option>`).join("")}</select>${lineChart(pts,L("Carico massimo","Top weight"),"kg")}</div>`+(recs.length?`<div class="card"><h3>${L("Carichi massimi","Top weights")}</h3>${recs.map(r=>`<div class="rec"><span>${esc(r.n)}</span><b>${r.v} kg</b></div>`).join("")}</div>`:""):`<p class="mut">${L("Nessun peso registrato.","No weights logged.")}</p>`;
+    body=exs.size?`<div class="card"><h3>${L("Progressi per esercizio","Progress by exercise")}</h3><select data-cex aria-label="${L("Esercizio","Exercise")}">${[...exs].map(([k,n])=>`<option value="${esc(k)}" ${k===cEx?"selected":""}>${esc(n)}</option>`).join("")}</select>${lineChart(pts,L("Carico massimo","Top weight"),"kg")}</div>`+(recs.length?`<div class="card"><h3>${L("Carichi massimi","Top weights")}</h3>${recs.map(r=>`<div class="line"><span>${esc(r.n)}</span><b>${r.v} kg</b></div>`).join("")}</div>`:""):`<p class="mut">${L("Nessun peso registrato.","No weights logged.")}</p>`;
   }else{
     const nx=c.plan?c.plan.days.reduce((t,d)=>t+d.ex.length,0):0;
     body=(c.plan?`<div class="card draft"><p class="mut" style="margin-top:0">${L("Nuova scheda preparata da te","New plan prepared by you")}</p><h3>${esc(c.plan.name||L("Senza nome","Untitled"))}</h3><p class="mut">${c.plan.days.length} ${c.plan.days.length===1?L("giorno","day"):L("giorni","days")} · ${nx} ${nx===1?L("esercizio","exercise"):L("esercizi","exercises")} · ${L("modificata il ","edited on ")}${esc(dit(c.plan.at))}</p><div class="stack"><button class="red" data-psend="1">${L("Invia all'atleta","Send to athlete")}</button><button data-pedit="1">${L("Modifica","Edit")}</button><button data-pdel="1">${L("Elimina questa scheda","Delete this plan")}</button></div></div>`
       :`<div class="card"><h3>${L("Crea una nuova scheda","Create a new plan")}</h3><p class="mut">${L("Scegli da dove partire. I dati dell'atleta non cambiano.","Choose a starting point. The athlete's data does not change.")}</p><div class="stack">${c.blank?"":`<button class="red" data-pnew="cur">${L("Dalla sua scheda attuale","From their current plan")}</button>`}<button data-pnew="mine">${L("Dalla mia scheda","From my own plan")}</button><button ${c.blank?`class="red" `:""}data-pnew="empty">${L("Scheda vuota","Blank plan")}</button></div></div>`)
-      +(c.blank?"":`<h2>${L("Scheda attuale dell'atleta","Athlete's current plan")}</h2>`+c.data.days.map(d=>`<div class="card"><h3>${esc(d.name)}</h3>${d.ex.map(e=>`<div class="rec"><span>${esc(e.name)}</span><span class="mut">${e.sets}×${esc(e.reps)}${e.side?" "+L("a lato","per side"):""} · ${e.rest}s</span></div>`).join("")||`<p class="mut">–</p>`}</div>`).join(""));
+      +(c.blank?"":`<h2>${L("Scheda attuale dell'atleta","Athlete's current plan")}</h2>`+c.data.days.map(d=>`<div class="card"><h3>${esc(d.name)}</h3>${d.ex.map(e=>`<div class="line"><span>${esc(e.name)}</span><span class="mut">${e.sets}×${esc(e.reps)}${e.side?" "+L("a lato","per side"):""} · ${e.rest}s</span></div>`).join("")||`<p class="mut">–</p>`}</div>`).join(""));
   }
   $("v-clients").innerHTML=`<div class="row chead"><button class="fix" data-cback="1">← ${L("Atleti","Athletes")}</button><details class="menu fix"><summary aria-label="${L("Altre azioni","More actions")}">⋯</summary><div class="menubox"><button data-cupd="${c.id}">${c.blank?L("Importa il suo backup","Import their backup"):L("Aggiorna con nuovo file","Update from new file")}</button><button data-cdel="${c.id}">${L("Elimina questi dati","Delete this data")}</button></div></details></div>
   <div class="ahead"><span class="av">${esc(ini(c.name))}</span><div><h2>${esc(c.name)}</h2><p class="mut">${c.blank?L("Nessun allenamento importato","No workouts imported yet"):L("Sola lettura · importato il ","Read-only · imported on ")+esc(dit(c.at))+" · "+kb(c)+" KB"}</p></div></div>
@@ -778,6 +823,7 @@ $("v-clients").onclick=ev=>{
   if(d.copen){cEdit=false;cOpen=d.copen;cDay="all";cEx="";cTab="sum";renderClients();scrollTo(0,0);return}
   if(d.cback){cOpen=null;renderClients();scrollTo(0,0);return}
   if(d.cd){cDay=d.cd;renderClients();return}
+  if(d.met){const y=scrollY;met=d.met;renderClients();scrollTo(0,y);return}
   if(d.ct){cTab=d.ct;renderClients();return}
   if(d.cdel){const c=clients.find(x=>x.id===d.cdel);if(!c||!confirm(L("Eliminare i dati di "+c.name+"? Non si può annullare. I tuoi dati restano intatti.","Delete the data of "+c.name+"? This cannot be undone. Your own data stays intact.")))return;
     const old=clients;clients=clients.filter(x=>x.id!==c.id);if(!saveClients())clients=old;cOpen=null;renderClients();return}
@@ -827,25 +873,31 @@ function records(){
   return out.reverse().slice(0,3);
 }
 function renderHome(){
-  if(day().old){date=today();dayId=nextDay()}
+  if(date!==today()||day().old){date=today();dayId=nextDay()} // la Home parla sempre di oggi, anche dopo aver aperto una vecchia seduta
   const list=sorted(),d=day(),month=today().slice(0,7),n=list.filter(s=>s.date.startsWith(month)).length,l=list[0],wk=db.wk||3;
   const tops=list.flatMap(s=>Object.entries(s.ex).map(([k,x])=>({k,n:x.name,v:best(x)}))).filter(x=>x.v>=0).sort((a,b)=>b.v-a.v)[0];
   const prevD=list.find(s=>s.day===d.id);
   const m0=monOf(today()),days=[...Array(7)].map((_,i)=>isoD(addD(m0,i))),ws=list.filter(s=>s.date>=days[0]&&s.date<=days[6]);
   const sum=k=>Math.round(ws.reduce((t,s)=>t+(num(s.act&&s.act[k])||0),0)*10)/10;
-  const tot=[sum("kcal")&&sum("kcal")+" kcal",sum("steps")&&sum("steps")+" "+L("passi","steps"),sum("km")&&sum("km")+" km"].filter(Boolean).join(" · ");
+  const chips=a=>a.length?`<div class="meta">${a.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
+  const tot=[sum("kcal")&&sum("kcal")+" kcal",sum("steps")&&sum("steps")+" "+L("passi","steps"),sum("km")&&sum("km")+" km"].filter(Boolean);
+  const cs=find(),going=!!cs&&used(cs),sets=d.ex.reduce((t,e)=>t+e.sets,0),ok=going?d.ex.reduce((t,e)=>t+Math.min(e.sets,cs.ex[e.id]?cs.ex[e.id].sets.filter(q=>q&&q.ok).length:0),0):0;
   const st=streak(list,wk),rec=records(),first=L("LMMGVSD","MTWTFSS");
+  if(st)tot.unshift(L(st+(st===1?" settimana":" settimane")+" di fila",st+(st===1?" week":" weeks")+" in a row"));
   const sp=tops?sorted().reverse().filter(s=>s.ex[tops.k]).map(s=>best(s.ex[tops.k])).filter(v=>v>=0):[];
   const top=l&&Object.values(l.ex).map(x=>({n:x.name,v:best(x)})).filter(x=>x.v>=0).slice(0,3);
   const hello=new Date().toLocaleDateString(lang==="en"?"en-GB":"it-IT",{weekday:"long",day:"numeric",month:"long"});
-  $("v-home").innerHTML=`<p class="mut hello">${esc(hello)}</p><button class="tile main" data-go="train" style="margin-top:8px"><div class="mut">${find()&&used(find())?L("Continua allenamento","Continue workout"):L("Prossimo allenamento","Next workout")}</div><h2>${esc(d.name)} ›</h2><div class="mut">${d.ex.length} ${d.ex.length===1?L("esercizio","exercise"):L("esercizi","exercises")}${prevD?" · "+L("ultimo ","last ")+dit(prevD.date):""}</div></button>
-  <div class="card"><div class="row"><h3>${L("Questa settimana","This week")}</h3><span class="mut" style="text-align:right">${ws.length} ${L("di","of")} ${wk}</span></div>
-  <div class="wk">${days.map((x,i)=>`<div><div class="mut">${first[i]}</div><div class="dot${ws.some(s=>s.date===x)?" on":""}${x===today()?" today":""}"></div></div>`).join("")}</div>
-  <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${wk}" aria-valuenow="${Math.min(ws.length,wk)}"><i class="${ws.length>=wk?"ok":""}" style="width:${Math.min(100,ws.length/wk*100)}%"></i></div>
-  ${tot?`<p class="mut">${esc(tot)}</p>`:""}${st?`<p class="mut">${L("Serie: "+st+(st===1?" settimana":" settimane")+" di fila","Streak: "+st+(st===1?" week":" weeks")+" in a row")}</p>`:""}</div>
-  ${l?`<button class="tile" data-last="${l.id}"><div class="mut">${L("Ultimo allenamento","Last workout")} · ${dit(l.date)} · ${esc(l.dayName)}</div>${actLine(l)?`<p style="margin:6px 0 0">${esc(actLine(l))}</p>`:""}${top.length?`<p class="mut" style="margin:6px 0 0">${top.map(x=>esc(x.n)+" "+x.v+" kg").join(" · ")}</p>`:""}</button>`:""}
-  ${rec.length?`<div class="card"><h3>${L("Record recenti","Recent records")}</h3>${rec.map(r=>`<div class="rec"><span>🏆 ${esc(r.n)} ${r.v} kg <span class="mut">+${r.d}</span></span><span class="mut">${dit(r.date)}</span></div>`).join("")}</div>`:""}
-  <div class="two"><button class="tile" data-go="hist"><h2>${L("Storico","History")}</h2><b>${n}</b><span class="mut">${L("questo mese","this month")}${l?"<br>"+L("ultimo ","last ")+dit(l.date):""}</span>${spark(weekCounts(list).map(w=>w.n))}</button>
+  $("v-home").innerHTML=`<p class="mut hello">${esc(hello)}</p>
+  <button class="tile main" data-go="train"><div class="mut">${going&&ok>=sets?L("Allenamento completato","Workout complete"):going?L("Allenamento in corso","Workout in progress"):L("Prossimo allenamento","Next workout")}</div><h2>${esc(d.name)}</h2>
+  ${chips([d.ex.length+" "+(d.ex.length===1?L("esercizio","exercise"):L("esercizi","exercises")),going?ok+"/"+sets+" "+L("serie","sets"):sets+" "+L("serie","sets"),...(prevD&&!going?[L("ultima volta ","last time ")+dit(prevD.date).slice(0,5)]:[])])}
+  ${going&&sets?`<div class="meter"><i style="width:${Math.round(ok/sets*100)}%"></i></div>`:""}<span class="cta">${going&&ok>=sets?L("Rivedi","Review"):going?L("Continua","Continue"):L("Inizia","Start")}</span></button>
+  <div class="card"><div class="xh"><h3>${L("Questa settimana","This week")}</h3><span class="cnt${ws.length>=wk?" ok":""}">${ws.length}/${wk}</span></div>
+  <div class="wk">${days.map((x,i)=>{const on=ws.some(s=>s.date===x);return `<div class="wd${on?" on":""}${x===today()?" today":""}" role="img" aria-label="${dit(x)}${on?L(": allenamento fatto",": workout done"):""}"><span class="mut">${first[i]}</span><i>${on?"✓":""}</i></div>`}).join("")}</div>
+  <div class="meter" role="progressbar" aria-label="${L("Obiettivo settimanale","Weekly goal")}" aria-valuemin="0" aria-valuemax="${wk}" aria-valuenow="${Math.min(ws.length,wk)}"><i class="${ws.length>=wk?"ok":""}" style="width:${Math.min(100,ws.length/wk*100)}%"></i></div>
+  ${chips(tot)}</div>
+  ${l?`<button class="tile" data-last="${l.id}"><div class="xh"><h3>${L("Ultimo allenamento","Last workout")}</h3><span class="cnt">${dit(l.date).slice(0,5)}</span></div>${chips([l.dayName,...actLine(l).split(" · ")].filter(Boolean))}${top.map(x=>`<div class="line"><span>${esc(x.n)}</span><b>${x.v} kg</b></div>`).join("")}</button>`:""}
+  ${rec.length?`<div class="card"><h3>${L("Record recenti","Recent records")}</h3>${rec.map(r=>`<div class="line"><span>${esc(r.n)}<span class="mut">${dit(r.date)}</span></span><b>${r.v} kg<span class="up">+${r.d}</span></b></div>`).join("")}</div>`:""}
+  <div class="two"><button class="tile" data-go="hist"><h2>${L("Storico","History")}</h2><b>${n}</b><span class="mut">${L("questo mese","this month")}</span>${spark(weekCounts(list).map(w=>w.n))}</button>
   <button class="tile" data-go="prog"><h2>${L("Progressi","Progress")}</h2><b>${tops?tops.v+" kg":"–"}</b><span class="mut">${tops?esc(tops.n):L("nessun peso ancora","no weights yet")}</span>${spark(sp)}</button></div>`;
 }
 $("v-home").onclick=ev=>{
@@ -867,10 +919,10 @@ document.documentElement.lang=lang;
 $("cog").setAttribute("aria-label",L("Impostazioni","Settings"));
 
 // ---------- impostazioni ----------
-const APP_VERSION="1.3.0";
+const APP_VERSION="1.3.1";
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(cfg))}catch(e){alert(L("Impossibile salvare le impostazioni.","Cannot save the settings."))}};
 function renderSettings(){
-  const seg=(k,opts,cur)=>`<div class="filt" role="group">${opts.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${cur===v}">${t}</button>`).join("")}</div>`;
+  const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${cur===v}">${t}</button>`).join("")}</div>`;
   $("v-settings").innerHTML=`<h2>${L("Impostazioni","Settings")}</h2>
   <div class="card"><h3>${L("Lingua","Language")}</h3>${seg("lang",[["it","Italiano"],["en","English"]],lang)}</div>
   <div class="card"><h3>${L("Colore dell'app","App color")}</h3><div class="swatches" role="group" aria-label="${L("Colore dell'app","App color")}">${Object.entries(ACCENTS).map(([k,[c,it,en]])=>`<button class="sw" data-set="color" data-val="${k}" aria-pressed="${cfg.color===k}" aria-label="${L(it,en)}" style="background:${c}"></button>`).join("")}</div></div>
@@ -883,7 +935,7 @@ function renderSettings(){
   ${cfg.hrDev?`<div class="row" style="margin-top:10px"><span class="mut">${L("Ultimo sensore: ","Last sensor: ")}${esc(cfg.hrDev.name||"–")}</span><button class="fix" data-forget="1">${L("Dimentica","Forget")}</button></div>`:""}</div>
   <div class="card"><h3>${L("Privacy e dati","Privacy and data")}</h3><p class="mut">${L("Tutti i dati restano su questo dispositivo: niente account, server, pubblicità o statistiche d'uso. Non è un dispositivo medico.","All data stays on this device: no account, server, ads or usage analytics. This is not a medical device.")}</p>
   <div class="row" style="flex-wrap:wrap"><a href="privacypolicy.html" data-pp="1" target="_blank" rel="noopener noreferrer" style="color:var(--ink)">${L("Informativa privacy","Privacy policy")}</a></div>
-  <button data-wipe="1" style="width:100%;margin-top:12px">${L("Elimina tutti i dati","Delete all data")}</button></div>
+  <button class="danger" data-wipe="1" style="width:100%;margin-top:16px">${L("Elimina tutti i dati","Delete all data")}</button></div>
   <div class="card"><h3>${L("Versione","Version")}</h3><p class="mut">Training Tracker ${APP_VERSION}</p></div>`;
 }
 // cancella i file esportati rimasti nella cache dell'app Android
