@@ -13,6 +13,7 @@ App web per registrare gli allenamenti in palestra. HTML, CSS e JavaScript puri,
 - Riscaldamento con caselle da spuntare e note per seduta
 - Impostazioni (icona ingranaggio): lingua, colore dell'app e scelta tra cronometro (conta in avanti) e timer (conta alla rovescia) per la pausa
 - Home con riepilogo della settimana, ultimo allenamento, record recenti e obiettivo di allenamenti a settimana
+- Dal riquadro "Questa settimana" si tocca un giorno per modificare o rimuovere l'allenamento
 - Storico con filtro per giorno di allenamento e grafici (frequenza, kcal, passi, km, allenamenti per settimana)
 - Grafico dei progressi e record per esercizio
 - Scheda modificabile dall'app, con note per esercizio

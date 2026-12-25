@@ -13,6 +13,7 @@ A web app to log your gym workouts. Plain HTML, CSS and JavaScript: no build ste
 - Warm-up checklist and notes for each session
 - Settings (gear icon): language, app color, and a choice between stopwatch (counts up) and timer (counts down) for rest
 - Home with a weekly summary, last workout, recent records and a weekly workout goal
+- In the "This week" card, tap a day to edit or remove its workout
 - History with a filter by training day and charts (heart rate, kcal, steps, km, workouts per week)
 - Progress chart and personal record for each exercise
 - Workout plan editable inside the app, with notes for each exercise
