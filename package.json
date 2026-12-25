@@ -1,6 +1,6 @@
 {
   "name": "training-track",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "private": true,
   "description": "Training Tracker: Android app shell (Capacitor) around the web app",
   "license": "MIT",
