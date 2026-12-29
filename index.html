@@ -164,6 +164,14 @@ details.cw .in{padding:0 16px 18px}details.cw .meta{margin-top:0}
 #v-prog select{height:52px;font-weight:600;margin-bottom:18px;border-radius:12px}#v-prog .stats,#v-hist .stats{margin-bottom:18px}
 #v-settings .swatches{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}#v-settings .sw{width:100%;height:auto;min-height:0;aspect-ratio:1;max-width:50px}
 #v-settings .row{gap:12px;margin-top:16px!important}#v-settings label input,#v-settings label select{margin-top:6px;height:52px;border-radius:12px}#v-settings [data-wipe]{min-height:48px}
+/* calendario */
+#v-hist .cal{padding:16px 10px}.calh{display:flex;align-items:center;justify-content:space-between;gap:8px}.calh h3::first-letter{text-transform:uppercase}.calh button{width:44px;padding:0;font-size:22px}.calh button:disabled{opacity:.35;cursor:default}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.calg>.mut{text-align:center;font-size:12px}
+.cd{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:56px;padding:6px 0;border:2px solid transparent;border-radius:10px;background:rgba(255,255,255,.035);color:var(--mut);font-size:14px;line-height:1.15;font-variant-numeric:tabular-nums}
+.cd.today{border-color:var(--mut);color:var(--ink)}.cd.on{background:var(--red);color:#fff;font-weight:700}.cd.on.today{border-color:rgba(255,255,255,.45)}.cd.on.sel{border-color:#fff}
+.cd span{max-width:100%;font-size:10px;font-weight:600;text-align:center;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+@media(max-width:370px){#v-hist .cal{padding:14px 5px}.calg{gap:3px}}
+.cal .wdel{margin:14px 6px 0}.cal>p{margin:14px 6px 0}
 /* schede per atleti */
 .two>button.act{min-height:52px}.stack{display:flex;flex-direction:column;gap:12px;margin-top:14px}
 .draft{border-color:var(--red)}
@@ -570,16 +578,38 @@ const actLine=s=>{const a=s.act||{},p=[];
   if(a.hrAvg||a.hrMax)p.push(L("FC ","HR ")+(a.hrAvg||"–")+"/"+(a.hrMax||"–"));
   if(a.kcal)p.push(a.kcal+" kcal");if(a.steps)p.push(a.steps+" "+L("passi","steps"));if(a.km)p.push(a.km+" km");
   return p.join(" · ")};
+// calendario del mese: i giorni di allenamento hanno il colore dell'app e il nome dell'allenamento
+let calM=null,calSel=null; // mese mostrato ("2026-12", null = mese attuale) e giorno toccato
+const monAdd=(m,n)=>{const[y,k]=m.split("-").map(Number);return isoD(new Date(y,k-1+n,1)).slice(0,7)};
+function calendar(list){
+  const now=today().slice(0,7),m=calM||now,[y,k]=m.split("-").map(Number),by=new Map();
+  for(const s of list)if(s.date.startsWith(m))by.set(s.date,[...(by.get(s.date)||[]),s]);
+  const all=sorted(),last=all.length&&all[0].date.slice(0,7)>now?all[0].date.slice(0,7):now,first=all.length&&all[all.length-1].date.slice(0,7)<now?all[all.length-1].date.slice(0,7):now;
+  const title=new Date(y,k-1,1).toLocaleDateString(lang==="en"?"en-GB":"it-IT",{month:"long",year:"numeric"}),sel=by.get(calSel)||[];
+  const cells=[...Array(new Date(y,k,0).getDate())].map((_,i)=>{
+    const x=m+"-"+String(i+1).padStart(2,"0"),ss=by.get(x),t=x===today()?" today":"",at=i?"":` style="grid-column:${(new Date(y,k-1,1).getDay()+6)%7+1}"`;
+    if(!ss)return `<div class="cd${t}"${at}>${i+1}</div>`;
+    return `<button class="cd on${t}${x===calSel?" sel":""}"${at} data-cald="${x}" aria-expanded="${x===calSel}" aria-label="${dit(x)}: ${esc(ss.map(s=>s.dayName).join(", "))}">${i+1}<span>${esc(ss[0].dayName)}</span>${ss.length>1?`<span>+${ss.length-1}</span>`:""}</button>`}).join("");
+  return `<div class="card cal"><div class="calh"><button data-calm="-1" aria-label="${L("Mese precedente","Previous month")}" ${m<=first?"disabled":""}>‹</button><h3 aria-live="polite">${esc(title)}</h3><button data-calm="1" aria-label="${L("Mese successivo","Next month")}" ${m>=last?"disabled":""}>›</button></div>
+  <div class="calg">${[...L("LMMGVSD","MTWTFSS")].map(c=>`<span class="mut" aria-hidden="true">${c}</span>`).join("")}${cells}</div>
+  ${sel.map(s=>`<div class="wdel"><span><b>${esc(s.dayName)}</b><span class="mut">${dit(s.date)}</span></span><button class="fix" data-open="${s.id}">${L("Modifica","Edit")}</button></div>`).join("")||(by.size?"":`<p class="mut">${L("Nessun allenamento in questo mese.","No workouts this month.")}</p>`)}</div>`;
+}
 function renderHist(){
   const hds=allDays(db);if(histDay!=="all"&&!hds.some(d=>d.id===histDay))histDay="all";
   const list=histList(),month=today().slice(0,7);
   $("v-hist").innerHTML=`<h2>${L("Storico","History")}</h2>
   <div class="filt" role="group" aria-label="${L("Giorno di allenamento","Workout day")}"><button data-hd="all" aria-pressed="${histDay==="all"}">${L("Tutti","All")}</button>${hds.map(d=>`<button data-hd="${d.id}" aria-pressed="${histDay===d.id}">${esc(d.name)}</button>`).join("")}</div>
-  ${list.length?statRow([[list.filter(s=>s.date.startsWith(month)).length,L("questo mese","this month")],[list.length,L("in totale","in total")],[dit(list[0].date).slice(0,5),L("ultimo","last")]]):""}`+
+  ${list.length?statRow([[list.filter(s=>s.date.startsWith(month)).length,L("questo mese","this month")],[list.length,L("in totale","in total")],[dit(list[0].date).slice(0,5),L("ultimo","last")]]):""}`+(sorted().length?calendar(list):"")+
   (list.length?barChart(weekCounts(list),L("Allenamenti per settimana","Workouts per week"))+trendCard(list)+`<h2>${L("Allenamenti","Workouts")}</h2>`:"")+
   (list.map(s=>sessCard(s,`<div class="row"><button data-open="${s.id}">${L("Modifica","Edit")}</button><button class="danger" data-del="${s.id}">${L("Elimina","Delete")}</button></div>`)).join("")||`<div class="card empty"><h3>${L("Ancora niente qui","Nothing here yet")}</h3><p class="mut">${histDay==="all"?L("Ancora nessun allenamento registrato.","No workouts logged yet."):L("Nessun allenamento per questo giorno.","No workouts for this day.")}</p></div>`);
 }
 $("v-hist").onclick=ev=>{
+  const cm=ev.target.closest("[data-calm]"),cd=ev.target.closest("[data-cald]");
+  if(cm||cd){
+    const y=scrollY,q=cm?`[data-calm="${cm.dataset.calm}"]`:`[data-cald="${cd.dataset.cald}"]`;
+    if(cm){calM=monAdd(calM||today().slice(0,7),+cm.dataset.calm);calSel=null}else calSel=calSel===cd.dataset.cald?null:cd.dataset.cald;
+    renderHist();scrollTo(0,y);const f=$("v-hist").querySelector(q);if(f)f.focus({preventScroll:true});return;
+  }
   const mt=ev.target.closest("[data-met]");if(mt){const y=scrollY;met=mt.dataset.met;renderHist();scrollTo(0,y);return}
   const f=ev.target.closest("[data-hd]");if(f){histDay=f.dataset.hd;return renderHist()}
   const o=ev.target.dataset.open,x=ev.target.dataset.del;
@@ -931,7 +961,7 @@ document.documentElement.lang=lang;
 $("cog").setAttribute("aria-label",L("Impostazioni","Settings"));
 
 // ---------- impostazioni ----------
-const APP_VERSION="1.3.3";
+const APP_VERSION="1.4.0";
 const saveCfg=()=>{try{localStorage.setItem(SKEY,JSON.stringify(cfg))}catch(e){alert(L("Impossibile salvare le impostazioni.","Cannot save the settings."))}};
 function renderSettings(){
   const seg=(k,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,t])=>`<button data-set="${k}" data-val="${v}" aria-pressed="${cur===v}">${t}</button>`).join("")}</div>`;
